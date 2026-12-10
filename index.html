@@ -242,8 +242,8 @@
     opacity:0; pointer-events:none; transform:translate(-50%,-47%) scale(.97);
     transition:opacity .22s ease, transform .22s ease;
   }
-  body.changelog-open .modal-scrim{opacity:1; pointer-events:auto;}
-  body.changelog-open .modal{opacity:1; pointer-events:auto; transform:translate(-50%,-50%) scale(1);}
+  body.changelog-open #changelogScrim{opacity:1; pointer-events:auto;}
+  body.changelog-open #changelogModal{opacity:1; pointer-events:auto; transform:translate(-50%,-50%) scale(1);}
   .modal-head{display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;}
   .modal-head h3{margin:0; font-size:13px; font-weight:700; letter-spacing:.22em; text-transform:uppercase;}
   .modal-head .icon-btn{width:38px; height:38px; min-height:38px;}
@@ -430,6 +430,11 @@
      header, so no mode leaves a big empty area at the bottom. */
   .mode-panel{flex:1; min-height:0; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:0 20px 26px; overflow:hidden;}
   .mode-panel[hidden]{display:none !important;}
+  /* Every picker opens the same way: its name at the top, with a
+     one-line how-to right under it — and no other text anywhere. */
+  .mode-head{flex:none; width:100%; text-align:center; margin-bottom:14px; padding:0 4px;}
+  .mode-title{font-family:"Caveat",cursive; font-weight:700; font-size:clamp(27px,6.6vw,36px); line-height:1.05; color:var(--ink);}
+  .mode-how{margin:3px 0 0; font-family:"Patrick Hand",cursive; font-size:14.5px; line-height:1.35; color:var(--ink-2);}
   /* The vertical wheel must STRETCH to the full panel width: with the
      panel's align-items:center its absolutely-positioned track gave it
      a content width of 0, so the items and centre lines collapsed to
@@ -523,7 +528,6 @@
   .fortune-slip-lead{display:block; font-family:"Caveat",cursive; font-size:18px;}
   .fortune-slip strong{display:block; font-family:"Caveat",cursive; font-size:27px; line-height:1.1;}
   /* mode chooser modal */
-  body.mode-open .modal-scrim{opacity:1; pointer-events:auto;}
   body.mode-open #modeModal{opacity:1; pointer-events:auto; transform:translate(-50%,-50%) scale(1);}
   #modeScrim{opacity:0; pointer-events:none;}
   body.mode-open #modeScrim{opacity:1; pointer-events:auto;}
@@ -1136,76 +1140,79 @@
     <div class="header-gap" aria-hidden="true"></div>
     <div class="picker-root" id="pickerRoot">
       <div class="mode-panel" id="mode-vertical">
+        <div class="mode-head"><div class="mode-title">Vertical Wheel</div><p class="mode-how">Swipe up or down to spin — the name in the middle is the pick.</p></div>
         <div class="wheel-wrap" id="wheelWrap" role="button" aria-label="Swipe up or down to spin the wheel" tabindex="0">
           <div class="wheel-viewport"><div class="track" id="track"></div></div>
           <div class="centre-lines"></div>
         </div>
-        <div class="hint" id="hint"><span class="dot">●</span>&nbsp;&nbsp;Swipe up or down to spin</div>
       </div>
 
       <div class="mode-panel" id="mode-circular" hidden>
+        <div class="mode-head"><div class="mode-title">Circular Wheel</div><p class="mode-how">Tap Spin — the name under the pointer at the top is the pick.</p></div>
         <div class="arc-stage" id="arcStage"><div class="arc-pointer" aria-hidden="true"></div><div class="arc-wheel" id="arcWheel"></div></div>
-        <div class="mode-result"><span class="result-tag">Circular wheel · top arc</span><div class="result-name" id="arcResultName">Tap spin</div><div class="result-meta" id="arcResultMeta">to land on dinner</div></div>
+        <div class="mode-result"><div class="result-name" id="arcResultName">—</div><div class="result-meta" id="arcResultMeta"></div></div>
         <button class="mode-action" id="arcSpinBtn" type="button">Spin the wheel</button>
-        <div class="hint"><span class="dot">●</span>&nbsp;&nbsp;Tap spin — the top is the pick</div>
       </div>
 
       <div class="mode-panel" id="mode-slot" hidden>
+        <div class="mode-head"><div class="mode-title">Eat-Pot Slot Machine</div><p class="mode-how">Tap Spin and let the reels stop on dinner.</p></div>
         <div class="slot-wrap">
           <div class="slot-machine">
             <div class="slot-top">★ EAT-POT ★</div>
             <div class="slot-reels"><div class="slot-reel" id="slotReel1">—</div><div class="slot-reel" id="slotReel2">—</div><div class="slot-reel" id="slotReel3">—</div></div>
-            <div class="slot-result" id="slotResult">Tap Spin to play</div>
+            <div class="slot-result" id="slotResult">—</div>
             <div class="result-meta" id="slotMeta"></div>
           </div>
         </div>
         <button class="mode-action" id="slotBtn" type="button">Spin</button>
-        <div class="hint"><span class="dot">●</span>&nbsp;&nbsp;Tap Spin to play</div>
       </div>
 
       <div class="mode-panel" id="mode-scratch" hidden>
+        <div class="mode-head"><div class="mode-title">Scratch & Reveal</div><p class="mode-how">Scratch the card with your finger to reveal dinner.</p></div>
         <div class="scratch-wrap" id="scratchWrap">
           <div class="scratch-under"><span class="result-tag">Tonight's pick</span><div class="result-name" id="scratchName">—</div><div class="result-meta" id="scratchMeta"></div></div>
           <canvas id="scratchCanvas" width="680" height="420"></canvas>
         </div>
-        <p class="mode-note">Scratch the card with your finger to reveal it</p>
         <button class="mode-action" id="scratchNewBtn" type="button">New card</button>
       </div>
 
       <div class="mode-panel" id="mode-magic" hidden>
+        <div class="mode-head"><div class="mode-title">Magic Ate-Ball</div><p class="mode-how">Tap Shake — the ball decides. No arguing with it.</p></div>
         <div class="magic-ball" id="magicBall"><div class="magic-window"><div class="magic-phrase" id="magicPhrase">Ask me what to eat</div><div class="magic-name" id="magicName">?</div><div class="result-meta" id="magicMeta"></div></div></div>
         <button class="mode-action" id="magicBtn" type="button">Shake the ball</button>
-        <div class="hint"><span class="dot">●</span>&nbsp;&nbsp;No arguing with the ball</div>
       </div>
 
       <div class="mode-panel" id="mode-bottle" hidden>
+        <div class="mode-head"><div class="mode-title">Spin the Bottle</div><p class="mode-how">Tap Spin — whoever it points at is the pick.</p></div>
         <div class="bottle-stage" id="bottleStage"><div class="bottle-table" id="bottleTable"></div><div class="bottle-el" id="bottleEl"><svg width="56" height="120" viewBox="0 0 56 120" fill="none" aria-hidden="true"><path d="M22 14 h12 v6 h-12 Z" stroke="currentColor" stroke-width="2" fill="rgba(127,127,127,.16)" stroke-linejoin="round"/><path d="M21 4 h14 a2 2 0 0 1 2 2 v4 a2 2 0 0 1 -2 2 h-14 a2 2 0 0 1 -2 -2 V6 a2 2 0 0 1 2 -2 Z" stroke="currentColor" stroke-width="2.2" fill="rgba(127,127,127,.10)" stroke-linejoin="round"/><path d="M24 20 h8 v22 c0 3 1 5 3 7 c5 4 13 7 13 18 v38 c0 7 -4 11 -11 11 H19 c-7 0 -11 -4 -11 -11 V67 c0 -11 8 -14 13 -18 c2 -2 3 -4 3 -7 Z" stroke="currentColor" stroke-width="2.4" fill="rgba(127,127,127,.08)" stroke-linejoin="round"/><path d="M8 108 h40" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M13 114 h30" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity=".65"/><rect x="17" y="76" width="22" height="24" rx="2" stroke="currentColor" stroke-width="1.6" fill="rgba(127,127,127,.10)"/><path d="M20.5 84 h15 M20.5 91 h11" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" opacity=".6"/></svg></div></div>
-        <div class="mode-result"><div class="result-name" id="bottleResultName">Spin the bottle</div><div class="result-meta" id="bottleResultMeta">whoever it points at feeds you</div></div>
+        <div class="mode-result"><div class="result-name" id="bottleResultName">—</div><div class="result-meta" id="bottleResultMeta"></div></div>
         <button class="mode-action" id="bottleBtn" type="button">Spin the bottle</button>
       </div>
 
       <div class="mode-panel" id="mode-fortune" hidden>
+        <div class="mode-head"><div class="mode-title">Fortune Cookie</div><p class="mode-how">Tap the cookie to crack it open.</p></div>
         <div class="fortune-stage" id="fortuneStage" role="button" tabindex="0" aria-label="Fortune cookie — tap to crack it open" title="Tap the cookie to crack it open"><svg id="fortuneCookieSvg" width="260" height="140" viewBox="0 0 260 140" fill="none" aria-hidden="true"><ellipse cx="130" cy="124" rx="88" ry="7" fill="rgba(127,127,127,.13)"/><g id="fortuneLeft"><path d="M22 108 C26 58 66 36 130 34 L130 96 C104 118 58 124 22 108 Z" stroke="currentColor" stroke-width="2.2" fill="rgba(127,127,127,.06)" stroke-linejoin="round"/><path d="M52 66 C76 56 102 55 122 63" stroke="currentColor" stroke-width="1.4" opacity=".45" stroke-linecap="round"/></g><g id="fortuneRight"><path d="M238 108 C234 58 194 36 130 34 L130 96 C156 118 202 124 238 108 Z" stroke="currentColor" stroke-width="2.2" fill="rgba(127,127,127,.06)" stroke-linejoin="round"/><path d="M208 66 C184 56 158 55 138 63" stroke="currentColor" stroke-width="1.4" opacity=".45" stroke-linecap="round"/></g><path id="fortuneSeam" d="M130 34 L130 96" stroke="currentColor" stroke-width="1.6" opacity=".55" stroke-linecap="round"/></svg>
           <div class="fortune-slip" id="fortuneSlip" hidden><span class="fortune-slip-lead">You will eat</span><strong id="fortuneName">—</strong><span class="result-meta" id="fortuneMeta"></span></div>
         </div>
         <button class="mode-action" id="fortuneBtn" type="button">Crack the cookie</button>
-        <div class="hint"><span class="dot">●</span>&nbsp;&nbsp;Tap the cookie itself to crack it open</div>
       </div>
 
       <div class="mode-panel" id="mode-dart" hidden>
+        <div class="mode-head"><div class="mode-title">Dartboard Dinner</div><p class="mode-how">Flick toward the board, or tap Throw.</p></div>
         <div class="dart-stage" id="dartStage" style="cursor:grab; touch-action:none;"><div class="dart-board" id="dartBoard"></div><div class="dart-el" id="dartEl" hidden><svg width="54" height="54" viewBox="0 0 54 54" fill="none" aria-hidden="true"><line x1="10" y1="44" x2="34" y2="20" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M34 20 l14 -12 -3 11 9 3 -13 5 Z" stroke="currentColor" stroke-width="1.6" fill="rgba(127,127,127,.10)" stroke-linejoin="round"/></svg></div></div>
-        <div class="mode-result"><div class="result-name" id="dartResultName">Throw a dart</div><div class="result-meta" id="dartResultMeta">flick toward the board — or tap Throw</div></div>
+        <div class="mode-result"><div class="result-name" id="dartResultName">—</div><div class="result-meta" id="dartResultMeta"></div></div>
         <button class="mode-action" id="dartBtn" type="button">Throw the dart</button>
-        <div class="hint"><span class="dot">●</span>&nbsp;&nbsp;Flick / swipe fast on the board to throw</div>
       </div>
 
       <div class="mode-panel" id="mode-plinko" hidden>
-        <div class="plinko-board" id="plinkoBoard"><div class="plinko-drop-hint">← drag to choose drop →</div><div class="plinko-drop-arrow" id="plinkoArrow" style="left:50%"></div><div class="plinko-ball is-ready" id="plinkoBall" hidden></div><div class="plinko-slots" id="plinkoSlots"></div></div>
-        <div class="mode-result"><div class="result-name" id="plinkoResultName">Choose where to drop</div><div class="result-meta" id="plinkoResultMeta">drag the ball left / right, then drop it</div></div>
+        <div class="mode-head"><div class="mode-title">Plinko</div><p class="mode-how">Drag the ball to choose the drop, then drop it.</p></div>
+        <div class="plinko-board" id="plinkoBoard"><div class="plinko-drop-arrow" id="plinkoArrow" style="left:50%"></div><div class="plinko-ball is-ready" id="plinkoBall" hidden></div><div class="plinko-slots" id="plinkoSlots"></div></div>
+        <div class="mode-result"><div class="result-name" id="plinkoResultName">—</div><div class="result-meta" id="plinkoResultMeta"></div></div>
         <button class="mode-action" id="plinkoBtn" type="button">Drop the ball</button>
       </div>
 
       <div class="mode-panel" id="mode-gacha" hidden>
+        <div class="mode-head"><div class="mode-title">Gacha Capsule</div><p class="mode-how">Drag the knob round to dispense a capsule.</p></div>
         <div class="gacha-machine">
           <div class="gacha-top-cap" aria-hidden="true"></div>
           <div class="gacha-dome" id="gachaDome"></div>
@@ -1215,115 +1222,119 @@
               <div class="gacha-coin" aria-hidden="true"></div>
               <div class="gacha-knob-wrap">
                 <div class="gacha-knob" id="gachaKnob" role="button" tabindex="0" aria-label="Gacha knob — drag in a circle to turn and dispense a capsule" title="Drag in a circle to turn the knob"></div>
-                <div class="gacha-knob-hint">Drag ↻ to turn</div>
               </div>
               <div class="gacha-coin" aria-hidden="true" style="visibility:hidden"></div>
             </div>
             <div class="gacha-chute"><div class="gacha-capsule" id="gachaCapsule" hidden><div class="cap-half cap-top"></div><div class="cap-half cap-bot"></div></div></div>
           </div>
         </div>
-        <div class="mode-result"><div class="result-name" id="gachaResultName">Turn the knob</div><div class="result-meta" id="gachaResultMeta">drag the knob round — a capsule knows the answer</div></div>
+        <div class="mode-result"><div class="result-name" id="gachaResultName">—</div><div class="result-meta" id="gachaResultMeta"></div></div>
         <button class="mode-action" id="gachaBtn" type="button">Turn the knob</button>
       </div>
 
       <div class="mode-panel" id="mode-claw" hidden>
+        <div class="mode-head"><div class="mode-title">Claw Machine</div><p class="mode-how">Drag to position the claw, then drop it.</p></div>
         <div class="claw-stage" id="clawStage"><div class="claw-papers" id="clawPapers" aria-hidden="true"></div><div class="claw-grabbed-slip" id="clawGrabbedSlip" hidden aria-hidden="true"></div><div class="claw-rail" aria-hidden="true"></div><div class="claw-el" id="clawEl" role="button" tabindex="0" aria-label="Claw — drag left or right to position it" title="Drag left / right to move the claw"><svg width="46" height="58" viewBox="0 0 46 58" fill="none" aria-hidden="true"><rect x="13" y="1" width="20" height="10" rx="2.5" stroke="currentColor" stroke-width="2.2" fill="rgba(127,127,127,.12)"/><path d="M23 11 V22" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><g class="arm arm-l"><path d="M23 22 L11 39 Q8 49 15 54" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round"/></g><g class="arm arm-r"><path d="M23 22 L35 39 Q38 49 31 54" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round"/></g></svg></div></div>
-        <div class="mode-result"><div class="result-name" id="clawResultName">Move the claw</div><div class="result-meta" id="clawResultMeta">drag ◀ ▶ to position it, then drop it</div></div>
+        <div class="mode-result"><div class="result-name" id="clawResultName">—</div><div class="result-meta" id="clawResultMeta"></div></div>
         <div class="claw-actions">
           <button class="mode-action" id="clawBtn" type="button">Drop the claw</button>
           <button class="mode-action claw-reset-btn" id="clawResetBtn" type="button">Reset claw</button>
         </div>
-        <div class="hint"><span class="dot">●</span>&nbsp;&nbsp;The claw stays where you leave it — drop it whenever you're ready</div>
       </div>
 
       <div class="mode-panel" id="mode-card" hidden>
+        <div class="mode-head"><div class="mode-title">Card Draw</div><p class="mode-how">Tap a card — dinner is on the other side.</p></div>
         <div class="card-fan" id="cardFan"></div>
-        <div class="mode-result"><div class="result-name" id="cardResultName">Pick a card</div><div class="result-meta" id="cardResultMeta">tap one — dinner is on the other side</div></div>
+        <div class="mode-result"><div class="result-name" id="cardResultName">—</div><div class="result-meta" id="cardResultMeta"></div></div>
         <button class="mode-action" id="cardBtn" type="button">Shuffle a new hand</button>
       </div>
 
       <div class="mode-panel" id="mode-bingo" hidden>
+        <div class="mode-head"><div class="mode-title">Bingo Balls</div><p class="mode-how">Tap Spin — one ball drops out with the pick.</p></div>
         <div class="bingo-cage" id="bingoCage"></div>
         <div class="bingo-stand" aria-hidden="true"></div>
         <div class="bingo-drop-zone"><div class="bingo-drop-label" id="bingoDropLabel">Winning ball drops here</div><div class="bingo-out" id="bingoOut" hidden></div></div>
-        <div class="mode-result"><div class="result-name" id="bingoResultName">Spin the cage</div><div class="result-meta" id="bingoResultMeta">balls circle the cage, then one drops out</div></div>
+        <div class="mode-result"><div class="result-name" id="bingoResultName">—</div><div class="result-meta" id="bingoResultMeta"></div></div>
         <button class="mode-action" id="bingoBtn" type="button">Spin the cage</button>
       </div>
 
       <div class="mode-panel" id="mode-mystery" hidden>
+        <div class="mode-head"><div class="mode-title">Mystery Box</div><p class="mode-how">Tap a box to open it.</p></div>
         <div class="mystery-row" id="mysteryRow"></div>
-        <div class="mode-result"><div class="result-name" id="mysteryResultName">Pick a box</div><div class="result-meta" id="mysteryResultMeta">three boxes, three dinners — choose wisely</div></div>
+        <div class="mode-result"><div class="result-name" id="mysteryResultName">—</div><div class="result-meta" id="mysteryResultMeta"></div></div>
         <button class="mode-action" id="mysteryBtn" type="button">New boxes</button>
       </div>
 
       <div class="mode-panel" id="mode-roulette" hidden>
+        <div class="mode-head"><div class="mode-title">Roulette</div><p class="mode-how">Drag the ball round and let go, or tap Spin.</p></div>
         <div class="roulette-stage" id="rouletteStage"><div class="roulette-wheel" id="rouletteWheel"></div><div class="roulette-ball" id="rouletteBall"></div><div class="roulette-hub" aria-hidden="true">EAT</div></div>
-        <div class="mode-result"><div class="result-name" id="rouletteResultName">Spin the roulette</div><div class="result-meta" id="rouletteResultMeta">flick the wheel — or tap Spin</div></div>
+        <div class="mode-result"><div class="result-name" id="rouletteResultName">—</div><div class="result-meta" id="rouletteResultMeta"></div></div>
         <button class="mode-action" id="rouletteBtn" type="button">Spin</button>
-        <div class="hint"><span class="dot">●</span>&nbsp;&nbsp;Drag the ball round and let go to spin</div>
       </div>
 
       <div class="mode-panel" id="mode-duck" hidden>
+        <div class="mode-head"><div class="mode-title">Hook a Duck</div><p class="mode-how">Drag the hook over a duck, then drop it.</p></div>
         <div class="duck-stage" id="duckStage"><div class="duck-pond" aria-hidden="true"></div><div id="duckPond" aria-hidden="true"></div><div class="hook-el" id="hookEl"><div class="hook-line" id="hookLine"></div><svg width="30" height="30" viewBox="0 0 30 30" fill="none" aria-hidden="true"><path d="M15 1 v12 c0 6 -2 10 -6 10 c-4.5 0 -7 -3.5 -6 -8" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></div></div>
-        <div class="mode-result"><div class="result-name" id="duckResultName">Hook a duck</div><div class="result-meta" id="duckResultMeta">drag the hook over a duck, then drop it</div></div>
+        <div class="mode-result"><div class="result-name" id="duckResultName">—</div><div class="result-meta" id="duckResultMeta"></div></div>
         <button class="mode-action" id="duckBtn" type="button">Drop the hook</button>
-        <div class="hint"><span class="dot">●</span>&nbsp;&nbsp;Whichever duck is under the hook is dinner</div>
       </div>
 
       <div class="mode-panel" id="mode-dice" hidden>
+        <div class="mode-head"><div class="mode-title">Dice Roll</div><p class="mode-how">Tap the die or tap Roll — the number picks from the six.</p></div>
         <div class="die" id="dieEl" role="button" tabindex="0" aria-label="Dice — tap or flick to roll" title="Tap or flick to roll"></div>
         <div class="dice-options" id="diceOptions"></div>
-        <div class="mode-result"><div class="result-name" id="diceResultName">Roll the dice</div><div class="result-meta" id="diceResultMeta">the number picks from the six below the die</div></div>
+        <div class="mode-result"><div class="result-name" id="diceResultName">—</div><div class="result-meta" id="diceResultMeta"></div></div>
         <button class="mode-action" id="diceBtn" type="button">Roll the dice</button>
-        <div class="hint"><span class="dot">●</span>&nbsp;&nbsp;Tap the die, flick it, or tap Roll</div>
       </div>
 
       <div class="mode-panel" id="mode-balloon" hidden>
+        <div class="mode-head"><div class="mode-title">Balloon Pop</div><p class="mode-how">Tap a balloon to pop the dinner inside.</p></div>
         <div class="balloon-field" id="balloonField"></div>
-        <div class="mode-result"><div class="result-name" id="balloonResultName">Pop a balloon</div><div class="result-meta" id="balloonResultMeta">each one hides a dinner — tap to pop</div></div>
+        <div class="mode-result"><div class="result-name" id="balloonResultName">—</div><div class="result-meta" id="balloonResultMeta"></div></div>
         <button class="mode-action" id="balloonBtn" type="button">New balloons</button>
       </div>
 
       <div class="mode-panel" id="mode-marble" hidden>
-        <div class="marble-stage" id="marbleStage"><div class="marble-gate">← drag the marble to the gate →</div><svg class="marble-svg" id="marbleSvg" viewBox="0 0 340 300" preserveAspectRatio="none" aria-hidden="true"><path id="marbleTrackBed" fill="none" stroke="none" d=""/><path id="marblePath" fill="none" stroke="none" d=""/></svg><div class="marble-ball" id="marbleBall"></div></div>
+        <div class="mode-head"><div class="mode-title">Marble Run</div><p class="mode-how">Drag the marble along the gate and let go.</p></div>
+        <div class="marble-stage" id="marbleStage"><svg class="marble-svg" id="marbleSvg" viewBox="0 0 340 300" preserveAspectRatio="none" aria-hidden="true"><path id="marbleTrackBed" fill="none" stroke="none" d=""/><path id="marblePath" fill="none" stroke="none" d=""/></svg><div class="marble-ball" id="marbleBall"></div></div>
         <div class="plinko-slots" id="marbleSlots"></div>
-        <div class="mode-result"><div class="result-name" id="marbleResultName">Release the marble</div><div class="result-meta" id="marbleResultMeta">drag it along the gate, let go — or tap Release</div></div>
+        <div class="mode-result"><div class="result-name" id="marbleResultName">—</div><div class="result-meta" id="marbleResultMeta"></div></div>
         <button class="mode-action" id="marbleBtn" type="button">Release the marble</button>
       </div>
 
       <div class="mode-panel" id="mode-luckydip" hidden>
+        <div class="mode-head"><div class="mode-title">Lucky Dip</div><p class="mode-how">Drag a slip up out of the bag.</p></div>
         <div class="dip-stage" id="dipStage">
           <div class="dip-slip" id="dipSlip"><span class="result-tag">Lucky dip</span><div class="dip-slip-name" id="dipSlipName">?</div><div class="result-meta" id="dipSlipMeta"></div></div>
           <div class="dip-bag" aria-hidden="true"><svg width="232" height="172" viewBox="0 0 232 172" fill="none"><path d="M96 14 h40 l7 16 c27 11 42 32 42 60 c0 40 -30 66 -69 66 s-69 -26 -69 -66 c0 -28 15 -49 42 -60 Z" stroke="currentColor" stroke-width="2.4" fill="var(--sheet-bg)" stroke-linejoin="round"/><rect x="90" y="8" width="52" height="15" rx="6" stroke="currentColor" stroke-width="2.2" fill="rgba(127,127,127,.14)"/><text x="116" y="102" text-anchor="middle" font-family="Patrick Hand, cursive" font-size="17" letter-spacing="3" fill="currentColor" opacity=".55">LUCKY DIP</text><path d="M74 128 c14 8 28 11 42 11 s28 -3 42 -11" stroke="currentColor" stroke-width="1.4" opacity=".4" stroke-linecap="round"/></svg></div>
         </div>
-        <div class="mode-result"><div class="result-name" id="dipResultName">Reach into the bag</div><div class="result-meta" id="dipResultMeta">drag the slip up out of the bag</div></div>
+        <div class="mode-result"><div class="result-name" id="dipResultName">—</div><div class="result-meta" id="dipResultMeta"></div></div>
         <button class="mode-action" id="dipBtn" type="button">Pull a slip</button>
-        <div class="hint"><span class="dot">●</span>&nbsp;&nbsp;Drag up on the bag — or tap Pull</div>
       </div>
 
       <div class="mode-panel" id="mode-fireworks" hidden>
+        <div class="mode-head"><div class="mode-title">Fireworks</div><p class="mode-how">Tap a rocket in the scene to launch it.</p></div>
         <div class="fireworks-stage" id="fireworksStage" role="button" tabindex="0" aria-label="Fireworks sky — tap one of the rockets standing on the ground to launch it" title="Tap a rocket to launch it">
           <canvas id="fireworksCanvas" aria-hidden="true"></canvas>
-          <div class="fireworks-tap-hint" id="fireworksTapHint">tap a rocket on the ground to launch it ✦</div>
           <div class="fireworks-ground" aria-hidden="true"></div>
         </div>
-        <div class="mode-result"><div class="result-name" id="fireworksResultName">Launch a firework</div><div class="result-meta" id="fireworksResultMeta">the burst spells out tonight's dinner</div></div>
+        <div class="mode-result"><div class="result-name" id="fireworksResultName">—</div><div class="result-meta" id="fireworksResultMeta"></div></div>
         <button class="mode-action" id="fireworksBtn" type="button">Launch</button>
-        <div class="hint"><span class="dot">●</span>&nbsp;&nbsp;Tap a rocket in the scene to launch it — or tap Launch</div>
       </div>
 
       <div class="mode-panel" id="mode-kaleido" hidden>
+        <div class="mode-head"><div class="mode-title">Kaleidoscope</div><p class="mode-how">Drag round the tube to twist it.</p></div>
         <div class="kaleido-stage" id="kaleidoStage" role="button" tabindex="0" aria-label="Kaleidoscope — drag in a circle to twist it" title="Drag in a circle to twist">
           <canvas id="kaleidoCanvas" aria-hidden="true"></canvas>
           <div class="kaleido-grip" aria-hidden="true"></div>
           <div class="kaleido-center" id="kaleidoCenter"><span class="kaleido-center-tag">In the middle</span><div class="kaleido-center-name" id="kaleidoCenterName">Twist me</div><div class="kaleido-center-meta" id="kaleidoCenterMeta">drag ↻ round the tube</div></div>
         </div>
-        <div class="mode-result"><div class="result-name" id="kaleidoResultName">Twist the kaleidoscope</div><div class="result-meta" id="kaleidoResultMeta">the pattern settles on dinner in the middle</div></div>
+        <div class="mode-result"><div class="result-name" id="kaleidoResultName">—</div><div class="result-meta" id="kaleidoResultMeta"></div></div>
         <button class="mode-action" id="kaleidoBtn" type="button">Twist</button>
-        <div class="hint"><span class="dot">●</span>&nbsp;&nbsp;Drag round the tube — or tap Twist</div>
       </div>
 
       <div class="mode-panel" id="mode-slingshot" hidden>
+        <div class="mode-head"><div class="mode-title">Slingshot</div><p class="mode-how">Pull the stone back and let go — it lands on a name.</p></div>
         <div class="sling-stage" id="slingStage" role="button" tabindex="0" aria-label="Slingshot — pull the stone back and let go to launch it" title="Pull back and let go">
           <div class="sling-sky" id="slingSky" aria-hidden="true"></div>
           <!-- The STICK (Y-frame) is drawn INSIDE the scrolling
@@ -1350,19 +1361,19 @@
           <div class="sling-stone" id="slingStone"></div>
           <div class="sling-power" aria-hidden="true"><span class="sling-power-label">Power</span><div class="sling-power-track"><div class="sling-power-fill" id="slingPowerFill"></div></div></div>
         </div>
-        <div class="mode-result"><div class="result-name" id="slingResultName">Pull the stone back</div><div class="result-meta" id="slingResultMeta">drag it back — further back flies further</div></div>
+        <div class="mode-result"><div class="result-name" id="slingResultName">—</div><div class="result-meta" id="slingResultMeta"></div></div>
         <button class="mode-action" id="slingBtn" type="button">Launch with a flick</button>
-        <div class="hint"><span class="dot">●</span>&nbsp;&nbsp;Pull back &amp; let go — it lands on a name</div>
       </div>
 
       <div class="mode-panel" id="mode-horse" hidden>
+        <div class="mode-head"><div class="mode-title">Horse Racing</div><p class="mode-how">Tap Start — the first horse past the post is the pick.</p></div>
         <div class="horse-stage" id="horseStage"><div class="horse-finish" aria-hidden="true"></div><div id="horseLanes"></div><div class="horse-crowd" aria-hidden="true">· · · race day · · ·</div></div>
-        <div class="mode-result"><div class="result-name" id="horseResultName">Race day</div><div class="result-meta" id="horseResultMeta">five horses, five dinners — first past the post wins</div></div>
+        <div class="mode-result"><div class="result-name" id="horseResultName">—</div><div class="result-meta" id="horseResultMeta"></div></div>
         <button class="mode-action" id="horseBtn" type="button">Start the race</button>
-        <div class="hint"><span class="dot">●</span>&nbsp;&nbsp;Tap Start — the winner is dinner</div>
       </div>
 
       <div class="mode-panel" id="mode-skee" hidden>
+        <div class="mode-head"><div class="mode-title">Skee-Ball</div><p class="mode-how">Drag down and sideways to aim, then let go.</p></div>
         <div class="skee-stage" id="skeeStage" role="button" tabindex="0" aria-label="Skee-ball — drag down and sideways to aim, then let go to roll the ball up the ramp and into a hole" title="Drag down to pull back, let go to roll">
           <div class="skee-board" id="skeeBoard">
             <div class="skee-ring" style="width:27%; aspect-ratio:1;" aria-hidden="true"></div>
@@ -1374,12 +1385,12 @@
           <div class="skee-ball" id="skeeBall"></div>
           <div class="skee-power" aria-hidden="true"><span class="skee-power-label">Power</span><div class="skee-power-track"><div class="skee-power-fill" id="skeePowerFill"></div></div></div>
         </div>
-        <div class="mode-result"><div class="result-name" id="skeeResultName">Roll the ball</div><div class="result-meta" id="skeeResultMeta">drag down &amp; sideways to aim, let go — the hole it drops into is dinner</div></div>
+        <div class="mode-result"><div class="result-name" id="skeeResultName">—</div><div class="result-meta" id="skeeResultMeta"></div></div>
         <button class="mode-action" id="skeeBtn" type="button">Roll the ball</button>
-        <div class="hint"><span class="dot">●</span>&nbsp;&nbsp;The holes keep their names hidden until the ball drops in</div>
       </div>
 
       <div class="mode-panel" id="mode-pusher" hidden>
+        <div class="mode-head"><div class="mode-title">Coin Pusher</div><p class="mode-how">Drag to move the slot, let go to drop a coin.</p></div>
         <div class="pusher-stage" id="pusherStage" role="button" tabindex="0" aria-label="Coin pusher — drag to move the coin slot, let go to drop a coin in" title="Drag to move the slot, let go to drop">
           <div class="pusher-ledge" aria-hidden="true"></div>
           <div class="pusher-edge" aria-hidden="true"></div>
@@ -1388,12 +1399,12 @@
           <div class="pusher-bar" id="pusherBar" aria-hidden="true"></div>
           <div class="pusher-slot" id="pusherSlot" aria-hidden="true"></div>
         </div>
-        <div class="mode-result"><div class="result-name" id="pusherResultName">Drop a coin</div><div class="result-meta" id="pusherResultMeta">every coin hides a restaurant — keep dropping, and the first coin to tumble into the tray reveals its one</div></div>
+        <div class="mode-result"><div class="result-name" id="pusherResultName">—</div><div class="result-meta" id="pusherResultMeta"></div></div>
         <button class="mode-action" id="pusherBtn" type="button">Drop a coin</button>
-        <div class="hint"><span class="dot">●</span>&nbsp;&nbsp;Keep dropping — the tray decides when it ends</div>
       </div>
 
       <div class="mode-panel" id="mode-flip" hidden>
+        <div class="mode-head"><div class="mode-title">Coin Flip</div><p class="mode-how">Tap Flip — heads or tails turns its card face-up.</p></div>
         <div class="flip-stage" id="flipStage" role="button" tabindex="0" aria-label="Coin flip — tap to flip the coin between the two hidden restaurants" title="Tap to flip">
           <div class="flip-shadow" id="flipShadow" aria-hidden="true"></div>
           <div class="flip-coin is-heads" id="flipCoin" aria-hidden="true"><span class="flip-coin-face" id="flipCoinFace"><span class="flip-coin-symbol">★</span><span class="flip-coin-word">Heads</span></span></div>
@@ -1403,12 +1414,12 @@
           </div>
           <div class="flip-vs" aria-hidden="true">or</div>
         </div>
-        <div class="mode-result"><div class="result-name" id="flipResultName">Flip the coin</div><div class="result-meta" id="flipResultMeta">two hidden restaurants — heads or tails decides which one turns face-up</div></div>
+        <div class="mode-result"><div class="result-name" id="flipResultName">—</div><div class="result-meta" id="flipResultMeta"></div></div>
         <button class="mode-action" id="flipBtn" type="button">Flip the coin</button>
-        <div class="hint"><span class="dot">●</span>&nbsp;&nbsp;Heads or tails — the hidden card on that side is dinner</div>
       </div>
 
       <div class="mode-panel" id="mode-volcano" hidden>
+        <div class="mode-head"><div class="mode-title">Volcano</div><p class="mode-how">Tap Erupt — the big rock it throws out carries the pick.</p></div>
         <div class="volc-stage" id="volcanoStage" role="button" tabindex="0" aria-label="Volcano — tap to erupt" title="Tap to erupt">
           <svg class="volc-svg" id="volcSvg" viewBox="0 0 340 300" preserveAspectRatio="none" aria-hidden="true">
             <path d="M58 292 L148 128 Q170 112 192 128 L282 292" fill="rgba(127,127,127,.08)" stroke="var(--ink)" stroke-width="2.4" stroke-linejoin="round"/>
@@ -1419,23 +1430,23 @@
           <div id="volcRocks" aria-hidden="true"></div>
           <div class="volc-bigrock" id="volcBigRock" hidden aria-hidden="true"><span class="volc-big-name" id="volcBigName"></span></div>
         </div>
-        <div class="mode-result"><div class="result-name" id="volcResultName">Wake the volcano</div><div class="result-meta" id="volcResultMeta">tap Erupt — the big rock it throws out carries dinner's name</div></div>
+        <div class="mode-result"><div class="result-name" id="volcResultName">—</div><div class="result-meta" id="volcResultMeta"></div></div>
         <button class="mode-action" id="volcBtn" type="button">Erupt</button>
-        <div class="hint"><span class="dot">●</span>&nbsp;&nbsp;Stand back — it throws out one named rock</div>
       </div>
 
       <div class="mode-panel" id="mode-blackhole" hidden>
+        <div class="mode-head"><div class="mode-title">Black Hole</div><p class="mode-how">Tap Collapse — the last planet left is the pick.</p></div>
         <div class="hole-stage" id="holeStage" role="button" tabindex="0" aria-label="Black hole — tap to collapse; the last planet left is the pick" title="Tap to collapse">
           <div class="hole-ring" aria-hidden="true"></div>
           <div class="hole-core" aria-hidden="true"></div>
           <div id="holePlanets" aria-hidden="true"></div>
         </div>
-        <div class="mode-result"><div class="result-name" id="holeResultName">Planets in orbit</div><div class="result-meta" id="holeResultMeta">tap Collapse — the hole swallows them one by one, and the last planet left is dinner</div></div>
+        <div class="mode-result"><div class="result-name" id="holeResultName">—</div><div class="result-meta" id="holeResultMeta"></div></div>
         <button class="mode-action" id="holeBtn" type="button">Collapse</button>
-        <div class="hint"><span class="dot">●</span>&nbsp;&nbsp;Swallowed in a random order — nobody picks the survivor</div>
       </div>
 
       <div class="mode-panel" id="mode-ufo" hidden>
+        <div class="mode-head"><div class="mode-title">UFO</div><p class="mode-how">Tap Call — the name that appears in the beam is the pick.</p></div>
         <div class="ufo-stage" id="ufoStage" role="button" tabindex="0" aria-label="UFO — tap to call the UFO" title="Tap to call the UFO">
           <div id="ufoStars" aria-hidden="true"></div>
           <div class="ufo-ground" aria-hidden="true"></div>
@@ -1452,9 +1463,12 @@
             </svg>
           </div>
         </div>
-        <div class="mode-result"><div class="result-name" id="ufoResultName">Nobody out there?</div><div class="result-meta" id="ufoResultMeta">tap Call — whatever name appears in the beam is dinner</div></div>
+        <div class="mode-result"><div class="result-name" id="ufoResultName">—</div><div class="result-meta" id="ufoResultMeta"></div></div>
         <button class="mode-action" id="ufoBtn" type="button">Call the UFO</button>
-        <div class="hint"><span class="dot">●</span>&nbsp;&nbsp;The beam reveals whatever it reveals</div>
+      </div>
+      <div class="mode-panel" id="mode-nomall" hidden>
+        <div class="mode-result"><div class="result-name">No mall chosen yet</div><div class="result-meta">Pick a mall first — then the games can start</div></div>
+        <button class="mode-action" id="nomallBtn" type="button">Choose a mall</button>
       </div>
     </div>
   </main>
@@ -1516,18 +1530,14 @@
       </div>
 
       <div class="sect">
-        <button class="sect-toggle" id="wheelToggle" type="button" aria-expanded="false" aria-controls="wheelBody">
-          <span class="sect-toggle-label">Wheel</span>
+        <button class="sect-toggle" id="audioToggle" type="button" aria-expanded="false" aria-controls="audioBody">
+          <span class="sect-toggle-label">Audio</span>
           <span class="chev" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></svg></span>
         </button>
-        <div class="sect-body" id="wheelBody" hidden>
+        <div class="sect-body" id="audioBody" hidden>
           <div class="switch-row">
             <span>Sound</span>
             <label class="switch"><input type="checkbox" id="soundSwitch" checked><span class="rail"></span></label>
-          </div>
-          <div class="switch-row">
-            <span>Long spin</span>
-            <label class="switch"><input type="checkbox" id="longSpinSwitch" checked><span class="rail"></span></label>
           </div>
         </div>
       </div>
@@ -1538,11 +1548,10 @@
           <span class="chev" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></svg></span>
         </button>
         <div class="sect-body" id="sharedBody" hidden>
-          <p class="note">The backend holds the Google Places key and caches mall lists for everyone sharing the app. It's built into the app — no setup needed, and the address below can't be changed here.</p>
           <div class="worker-url-row">
-            <input class="key" id="workerUrlInput" type="text" autocomplete="off" spellcheck="false" placeholder="https://your-worker.workers.dev" disabled>
+            <input class="key" id="workerUrlInput" type="text" autocomplete="off" spellcheck="false" disabled>
           </div>
-          <div class="key-status" id="workerUrlStatus">Shared backend on — built into the app.</div>
+          <div class="key-status" id="workerUrlStatus"></div>
         </div>
       </div>
 
@@ -1553,8 +1562,7 @@
         </button>
         <div class="sect-body" id="aboutBody" hidden>
           <div class="version">
-            <b>Where to eat?</b> · v0.23.0<br>
-            <span id="dataLine">Data · ION Orchard snapshot, Dec 2026.</span><br>
+            <b>Where to eat?</b> · v0.24.0<br>
             <button class="text-btn" id="changelogBtn" type="button" style="padding-left:0;">Changelog</button>
           </div>
         </div>
@@ -1571,6 +1579,7 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>
       </button>
     </div>
+    <p><b>v0.24.0</b> — Popups behave, pickers introduce themselves, and the app remembers your mall. The Changelog and Choose picker popups could end up open at the same time, stacked on top of each other — now only one popup can ever be open: opening Settings, the Changelog or the picker chooser first closes whichever was open. Every picker now starts with its name at the top and a one-line how-to right under it, the same way in all thirty games, and the scattered hint lines and prompt text elsewhere are gone — the result area only shows the pick itself. The app also remembers the last mall you used and reopens on it; on a very first open no mall is chosen yet and no game can be played until you pick one in Settings. In Settings, the Wheel section is now called Audio and the Long spin switch is gone (spins stay long), the Shared cache address is shown masked with its explainer text removed, and the data line under About is gone.</p>
     <p><b>v0.23.0</b> — Zero setup, and installable. The shared backend's address is now built into the app, so it works the moment it first opens — nobody has to paste a Worker URL any more, and the Shared cache field in Settings is locked display-only, showing the built-in address. The app is also a proper PWA now: it has a web app manifest and a pencil-sketch wheel icon, can be added to the home screen and opened full-screen like an app, and a service worker caches the app shell so the UI still opens offline (mall lists you've already loaded stay on the device as before).</p>
     <p><b>v0.22.0</b> — The Google lookup moves to a shared backend. A small Cloudflare Worker now does the Google Places lookup for everyone sharing the app: the API key lives on the server as a secret and is no longer stored in the app at all, and mall lists are cached on the backend, so the first person to look up a mall covers everyone else. In Settings, the old Google Places key field is replaced by a Worker URL field (Settings → Shared cache) — paste the backend's URL there once and every mall loads through it. Mall lists are now cached for 30 days, on your device and on the backend.</p>
     <p><b>v0.21.3</b> — Coin Flip, clearer and livelier. The coin's two faces used to be a filled star and an outline star on the same pale disc — nearly impossible to tell apart, especially mid-spin. Now the faces are opposites: Heads is a solid dark disc with a light filled star, a dashed light ring and the word HEADS lettered under the star; Tails is a striped light disc with a dark crescent moon, a solid ring and the word TAILS. The two face-down cards match their side — dark with a star for Heads, striped with a moon for Tails — and even a winning card keeps its side's look. And the toss itself now travels: the coin drifts sideways through the air on every flip, arcing left or right with a little wobble and landing offset from where it started, its shadow travelling with it, instead of bobbing straight up and down. The drift is rolled fresh each flip and says nothing about the result — heads or tails is still a pure 50/50.</p>
@@ -1726,12 +1735,11 @@
   /* ---------------- state ---------------- */
   var state = {
     sound: true,
-    longSpin: true,
     cuisines: {},   /* cuisine -> included */
     prices: {1:true, 2:true, 3:true},
     spinning: false,
     winner: null,
-    currentMall: "ion"
+    currentMall: null   /* no mall until one is picked or restored */
   };
   refreshCuisines();
 
@@ -1743,7 +1751,6 @@
   var track = document.getElementById('track');
   var wrap = document.getElementById('wheelWrap');
   var stage = document.getElementById('stage');
-  var hint = document.getElementById('hint');
   var mallStatus = document.getElementById('mallStatus');
 
   function itemH(){ return window.innerWidth <= 480 ? 118 : 104; }
@@ -2603,7 +2610,7 @@
   function reducedMotion(){ return window.matchMedia('(prefers-reduced-motion: reduce)').matches; }
   function friction(){
     if(reducedMotion()) return 52;            /* items / s^2 — doubled so spins last half as long */
-    return state.longSpin ? 8.4 : 17;         /* Long spin = less friction (was 4.2 / 8.5) */
+    return 8.4;                               /* low friction — spins run long */
   }
   var rafId = null, lastFrameT = 0;
   function ensureLoop(){
@@ -2645,7 +2652,6 @@
     pool.forEach(function(slot){ slot.el.classList.remove('is-winner'); });
     state.spinning = true;
     stage.classList.add('spinning');
-    hint.innerHTML = '&nbsp;';
     var cap = reducedMotion() ? 14 : 55;
     vel = Math.max(-cap, Math.min(cap, vItems));
     if(Math.abs(vel) < 1.6){ startSnap(); }
@@ -2661,7 +2667,6 @@
     pool.forEach(function(slot){ slot.vIdx = null; });
     layout();
     stage.classList.remove('spinning');
-    hint.innerHTML = '<span class="dot">●</span>&nbsp;&nbsp;Swipe again to re-spin';
     burstConfetti();
     chime();
     if(navigator.vibrate) navigator.vibrate(18);
@@ -2730,7 +2735,7 @@
 
   /* keyboard stays as the accessible alternative: a set-power flick */
   function keyboardSpin(){
-    fling(state.longSpin ? -30 : -20);
+    fling(-30);
   }
   wrap.addEventListener('keydown', function(e){
     if(e.key==='Enter' || e.key===' '){ e.preventDefault(); keyboardSpin(); }
@@ -2769,13 +2774,11 @@
   }
   soundSwitch.addEventListener('change', function(){ setSound(soundSwitch.checked); });
 
-  document.getElementById('longSpinSwitch').addEventListener('change', function(e){
-    state.longSpin = e.target.checked;
-  });
-
   /* ---------------- settings ---------------- */
   var sheet = document.getElementById('sheet');
   function openSettings(){
+    /* one popup at a time: opening Settings closes any other popup */
+    closeChangelog(); closeModePicker();
     document.body.classList.add('settings-open');
     sheet.setAttribute('aria-hidden','false');
     updateCount();
@@ -2813,6 +2816,8 @@
   /* ---------------- changelog popup ---------------- */
   var changelogModal = document.getElementById('changelogModal');
   function openChangelog(){
+    /* one popup at a time: the changelog replaces whatever was open */
+    closeModePicker(); closeSettings();
     document.body.classList.add('changelog-open');
     changelogModal.setAttribute('aria-hidden','false');
   }
@@ -2829,7 +2834,7 @@
      of places loaded for it in parentheses. */
   function updateCount(){
     var nameEl = document.getElementById('mallToggleName');
-    if(nameEl) nameEl.textContent = MALLS[state.currentMall].name + ' (' + activePlaces.length + ')';
+    if(nameEl) nameEl.textContent = state.currentMall ? (MALLS[state.currentMall].name + ' (' + activePlaces.length + ')') : 'No mall selected';
   }
 
   function buildChips(){
@@ -2988,6 +2993,7 @@
      for this session and is the fallback if localStorage is
      unavailable. */
   var MALL_CACHE_PREFIX = 'eat-what-wheel:mall-cache:';
+  var LAST_MALL_KEY = 'eat-what-wheel:last-mall';
   var MALL_CACHE_TTL_MS = 30 * 24 * 60 * 60 * 1000;   /* 30 days */
   var liveCache = {};   /* id -> {places:[...], savedAt:ms} */
   var loadToken = 0;
@@ -3026,6 +3032,7 @@
 
   /* The header IS the mall name now — the old "Now spinning ·" caption
      prefix is gone, so this just sets the name (and its aria-label). */
+  function currentMallName(){ return (state.currentMall && MALLS[state.currentMall]) ? MALLS[state.currentMall].name : null; }
   function setMallLine(prefix, name){
     var t = document.getElementById('mallLineText');
     if(t) t.textContent = name; else mallLine.textContent = name;
@@ -3035,17 +3042,16 @@
     state.currentMall = id;
     activePlaces = places;
     state.winner = null;
+    /* remember it: the next open starts on this mall again */
+    try{ window.localStorage.setItem(LAST_MALL_KEY, id); }catch(e){}
     if(mallStatus) mallStatus.textContent = '';
     renderMallList();
     setMallLine('Now spinning ·', MALLS[id].name);
-    var dl = document.getElementById('dataLine');
-    if(dl) dl.textContent = id === 'ion'
-      ? 'Data · ION Orchard snapshot, Dec 2026.'
-      : 'Data · Live via shared backend.';
     refreshCuisines();
     buildChips();
     updateCount();
     renderIdle();
+    showMode(currentPickerMode);
   }
   var pickerDisabled = false;
   function setPickerDisabled(disabled){
@@ -3165,7 +3171,7 @@
     var token = ++loadToken;
     var workerUrl = getWorkerUrl();
     if(!workerUrl){
-      mallStatus.textContent = "Shared backend isn't set up yet — paste the Worker URL in Settings → Shared cache. Still on " + MALLS[state.currentMall].name + '.';
+      mallStatus.textContent = "Shared backend isn't set up yet — paste the Worker URL in Settings → Shared cache." + (currentMallName() ? ' Still on ' + currentMallName() + '.' : '');
       renderMallList();
       return;
     }
@@ -3197,8 +3203,8 @@
       if(token !== loadToken) return;
       setPickerDisabled(false);
       if(!data || !Array.isArray(data.places) || !data.places.length){
-        setMallLine('Now spinning ·', MALLS[state.currentMall].name);
-        mallStatus.textContent = 'Lookup failed — try again. Still on ' + MALLS[state.currentMall].name + '.';
+        var cnA = currentMallName(); if(cnA) setMallLine('Now spinning ·', cnA);
+        mallStatus.textContent = 'Lookup failed — try again.' + (cnA ? ' Still on ' + cnA + '.' : '');
         renderMallList();
         return;
       }
@@ -3215,9 +3221,9 @@
       if(token !== loadToken) return;
       setPickerDisabled(false);
       renderMallList();
-      setMallLine('Now spinning ·', MALLS[state.currentMall].name);
+      var cnB = currentMallName(); if(cnB) setMallLine('Now spinning ·', cnB);
       var msg = (err && err.fromServer && err.message) ? err.message : '';
-      mallStatus.textContent = (msg ? msg : 'Lookup failed — try again.') + ' Still on ' + MALLS[state.currentMall].name + '.';
+      mallStatus.textContent = (msg ? msg : 'Lookup failed — try again.') + (cnB ? ' Still on ' + cnB + '.' : '');
     });
   }
 
@@ -3231,12 +3237,39 @@
   var workerUrlInput = document.getElementById('workerUrlInput');
   var workerUrlStatus = document.getElementById('workerUrlStatus');
   function loadWorkerUrlField(){
-    workerUrlInput.value = getWorkerUrl();
+    /* the address itself is never shown: the field displays it masked */
+    workerUrlInput.value = '••••••••••••••••••••••••••••';
     workerUrlInput.disabled = true;
-    workerUrlStatus.textContent = 'Shared backend on — built into the app.';
+    workerUrlStatus.textContent = '';
     try{ window.localStorage.removeItem('eat-what-wheel:google-places-api-key'); }catch(e){}
   }
   loadWorkerUrlField();
+
+  /* ---------------- startup mall ----------------
+     First open ever: NO mall is chosen — the header says so, the
+     picker area shows only a pick-a-mall prompt, and no game can be
+     played. Once a mall has been picked it is remembered, and every
+     later open starts on that mall (from its cache when fresh, or a
+     live lookup when not). */
+  function enterNoMall(){
+    state.currentMall = null;
+    activePlaces = [];
+    state.winner = null;
+    refreshCuisines();
+    setMallLine('', 'No mall chosen');
+  }
+  function restoreLastMall(){
+    var saved = null;
+    try{ saved = window.localStorage.getItem(LAST_MALL_KEY); }catch(e){}
+    if(saved && MALLS[saved]){
+      if(saved === 'ion'){ setActiveMall('ion', PLACES); return; }
+      var cached = getFreshCachedMall(saved);
+      if(cached){ setActiveMall(saved, cached.places); return; }
+      loadLiveMall(saved);
+      return;
+    }
+    enterNoMall();
+  }
 
   window.addEventListener('resize', function(){ if(!state.spinning) renderIdle(); });
   /* Caveat loads async — re-fit names once it arrives, as its widths
@@ -3407,11 +3440,15 @@
       box.appendChild(b);
     });
   }
-  function openModePicker(){ buildModeList(); document.body.classList.add('mode-open'); if(modeModal) modeModal.setAttribute('aria-hidden','false'); }
+  function openModePicker(){ closeChangelog(); closeSettings(); buildModeList(); document.body.classList.add('mode-open'); if(modeModal) modeModal.setAttribute('aria-hidden','false'); }
   function closeModePicker(){ document.body.classList.remove('mode-open'); if(modeModal) modeModal.setAttribute('aria-hidden','true'); }
   function showMode(id){
     currentPickerMode = id;
-    PICKER_MODES.forEach(function(m){ var el = document.getElementById('mode-' + m.id); if(el) el.hidden = (m.id !== id); });
+    /* With no mall chosen there is nothing to play: every game panel
+       stays hidden and only the pick-a-mall prompt shows. */
+    var noMall = !state.currentMall;
+    PICKER_MODES.forEach(function(m){ var el = document.getElementById('mode-' + m.id); if(el) el.hidden = noMall || (m.id !== id); });
+    var nmPanel = document.getElementById('mode-nomall'); if(nmPanel) nmPanel.hidden = !noMall;
     document.body.setAttribute('data-picker-mode', id);
     if(id === 'vertical'){
       renderIdle();
@@ -3526,7 +3563,7 @@
     w.innerHTML = ''; w.style.transition = 'none'; w.style.transform = 'rotate(0deg)';
     var nameEl = document.getElementById('arcResultName'), metaEl = document.getElementById('arcResultMeta');
     if(!smp.items.length){ noMatches(nameEl, metaEl); return; }
-    if(nameEl) nameEl.textContent = 'Tap spin'; if(metaEl) metaEl.textContent = 'to land on dinner';
+    if(nameEl) nameEl.textContent = '—'; if(metaEl) metaEl.textContent = '';
     smp.items.forEach(function(pl, i){
       var ang = i * (360 / smp.items.length); var rad = ang * Math.PI / 180; var R = 182;
       var line = document.createElement('div'); line.className = 'arc-line';
@@ -3746,7 +3783,7 @@
     var bottleEl = document.getElementById('bottleEl'); if(bottleEl){ bottleEl.style.transition = 'none'; bottleEl.style.transform = 'rotate(0deg)'; }
     var rn = document.getElementById('bottleResultName'), rm = document.getElementById('bottleResultMeta');
     if(!smp.items.length){ noMatches(rn, rm); return; }
-    if(rn) rn.textContent = 'Spin the bottle'; if(rm) rm.textContent = 'whoever it points at feeds you';
+    if(rn) rn.textContent = '—'; if(rm) rm.textContent = '';
     smp.items.forEach(function(pl, i){
       var ang = i * (360 / smp.items.length); var rad = ang * Math.PI / 180; var R = size * 0.40;
       var lab = document.createElement('div'); lab.className = 'round-label'; lab.dataset.idx = i;
@@ -3887,7 +3924,7 @@
     var dartEl = document.getElementById('dartEl'); if(dartEl) dartEl.hidden = true;
     var rn = document.getElementById('dartResultName'), rm = document.getElementById('dartResultMeta');
     if(!smp.items.length){ noMatches(rn, rm); return; }
-    if(rn) rn.textContent = 'Throw a dart'; if(rm) rm.textContent = 'where it sticks is where you eat';
+    if(rn) rn.textContent = '—'; if(rm) rm.textContent = '';
     smp.items.forEach(function(pl, i){
       var ang = i * (360 / smp.items.length); var rad = ang * Math.PI / 180; var R = size * 0.36;
       var lab = document.createElement('div'); lab.className = 'round-label'; lab.dataset.idx = i;
@@ -4026,7 +4063,7 @@
     });
     var rn = document.getElementById('plinkoResultName'), rm = document.getElementById('plinkoResultMeta');
     if(!smp.items.length){ noMatches(rn, rm); return; }
-    if(rn) rn.textContent = 'Choose where to drop'; if(rm) rm.textContent = 'drag the ball left / right, then drop it';
+    if(rn) rn.textContent = '—'; if(rm) rm.textContent = '';
   }
   function dropPlinko(){
     if(pickerBusy) return;
@@ -4282,7 +4319,7 @@
     if(capsule){ capsule.hidden = true; capsule.classList.remove('open', 'dropping'); }
     var rn = document.getElementById('gachaResultName'), rm = document.getElementById('gachaResultMeta');
     if(!filtered().length){ noMatches(rn, rm); return; }
-    if(rn) rn.textContent = 'Turn the knob'; if(rm) rm.textContent = 'drag the knob round — a capsule knows the answer';
+    if(rn) rn.textContent = '—'; if(rm) rm.textContent = '';
   }
   function turnGacha(fromDragAngle){
     if(pickerBusy) return;
@@ -4411,7 +4448,7 @@
     if(claw){ claw.style.transition = 'none'; claw.style.left = 'calc(50% - 23px)'; claw.style.top = '10px'; claw.classList.remove('grabbing','is-dragging'); void claw.offsetWidth; claw.style.transition = ''; }
     var rn = document.getElementById('clawResultName'), rm = document.getElementById('clawResultMeta');
     if(!clawState.winner){ noMatches(rn, rm); return; }
-    if(rn) rn.textContent = 'Move the claw'; if(rm) rm.textContent = 'drag ◀ ▶ to position it, then drop it on the blank papers';
+    if(rn) rn.textContent = '—'; if(rm) rm.textContent = '';
   }
   function grabClaw(){
     if(pickerBusy) return;
@@ -4502,7 +4539,7 @@
     clawState.winner = next; clawState.items = next ? [next] : []; clawState.wi = next ? 0 : -1;
     var rn = document.getElementById('clawResultName'), rm = document.getElementById('clawResultMeta');
     if(!next){ noMatches(rn, rm); return; }
-    if(rn) rn.textContent = 'Move the claw'; if(rm) rm.textContent = 'drag ◀ ▶ to position it, then drop it on the blank papers';
+    if(rn) rn.textContent = '—'; if(rm) rm.textContent = '';
   }
   var clawResetBtn = document.getElementById('clawResetBtn');
   if(clawResetBtn) clawResetBtn.addEventListener('click', resetClaw);
@@ -4566,7 +4603,7 @@
     fan.innerHTML = '';
     var rn = document.getElementById('cardResultName'), rm = document.getElementById('cardResultMeta');
     if(!smp.items.length){ noMatches(rn, rm); return; }
-    if(rn) rn.textContent = 'Pick a card'; if(rm) rm.textContent = 'tap one — dinner is on the other side';
+    if(rn) rn.textContent = '—'; if(rm) rm.textContent = '';
     smp.items.forEach(function(pl, i){
       var mid = (smp.items.length - 1) / 2;
       var card = document.createElement('button'); card.type = 'button'; card.className = 'draw-card';
@@ -4647,7 +4684,7 @@
     var dl = document.getElementById('bingoDropLabel'); if(dl) dl.textContent = 'Winning ball drops here';
     var rn = document.getElementById('bingoResultName'), rm = document.getElementById('bingoResultMeta');
     if(!filtered().length){ noMatches(rn, rm); return; }
-    if(rn) rn.textContent = 'Spin the cage'; if(rm) rm.textContent = 'balls circle the cage, then one drops out';
+    if(rn) rn.textContent = '—'; if(rm) rm.textContent = '';
   }
   function spinBingo(){
     if(pickerBusy) return;
@@ -4724,7 +4761,7 @@
     rowEl.innerHTML = '';
     var rn = document.getElementById('mysteryResultName'), rm = document.getElementById('mysteryResultMeta');
     if(!smp.items.length){ noMatches(rn, rm); return; }
-    if(rn) rn.textContent = 'Pick a box'; if(rm) rm.textContent = 'three boxes, three dinners — choose wisely';
+    if(rn) rn.textContent = '—'; if(rm) rm.textContent = '';
     smp.items.forEach(function(pl, i){
       var box = document.createElement('button'); box.type = 'button'; box.className = 'mystery-box';
       box.setAttribute('aria-label', 'Mystery box ' + (i + 1) + ' — tap to open');
@@ -4781,7 +4818,7 @@
     wheel.innerHTML = ''; wheel.style.transition = 'none'; wheel.style.transform = 'rotate(0deg)';
     var rn = document.getElementById('rouletteResultName'), rm = document.getElementById('rouletteResultMeta');
     if(!smp.items.length){ noMatches(rn, rm); placeRouletteBall(); return; }
-    if(rn) rn.textContent = 'Spin the roulette'; if(rm) rm.textContent = 'flick the wheel — or tap Spin';
+    if(rn) rn.textContent = '—'; if(rm) rm.textContent = '';
     var n = smp.items.length, step = 360 / n;
     smp.items.forEach(function(pl, i){
       var ang = i * step;
@@ -4993,7 +5030,7 @@
     var line = document.getElementById('hookLine'); if(line) line.style.height = '24px';
     var rn = document.getElementById('duckResultName'), rm = document.getElementById('duckResultMeta');
     if(!smp.items.length){ noMatches(rn, rm); return; }
-    if(rn) rn.textContent = 'Hook a duck'; if(rm) rm.textContent = 'drag the hook over a duck, then drop it';
+    if(rn) rn.textContent = '—'; if(rm) rm.textContent = '';
     var btn = document.getElementById('duckBtn'); if(btn) btn.textContent = 'Drop the hook';
   }
   function dropHook(){
@@ -5155,7 +5192,7 @@
     });
     var rn = document.getElementById('diceResultName'), rm = document.getElementById('diceResultMeta');
     if(!smp.items.length){ noMatches(rn, rm); return; }
-    if(rn) rn.textContent = 'Roll the dice'; if(rm) rm.textContent = 'the number picks from the six below the die';
+    if(rn) rn.textContent = '—'; if(rm) rm.textContent = '';
   }
   function rollDice(){
     if(pickerBusy || diceState.rolling) return;
@@ -5384,7 +5421,7 @@
     });
     var rn = document.getElementById('balloonResultName'), rm = document.getElementById('balloonResultMeta');
     if(!smp.items.length){ noMatches(rn, rm); return; }
-    if(rn) rn.textContent = 'Pop a balloon'; if(rm) rm.textContent = 'each one hides a dinner — tap to pop';
+    if(rn) rn.textContent = '—'; if(rm) rm.textContent = '';
   }
   function popBalloon(i){
     if(balloonState.picked !== -1 || pickerBusy) return;
@@ -5453,7 +5490,7 @@
     drawMarbleTrack();
     var rn = document.getElementById('marbleResultName'), rm = document.getElementById('marbleResultMeta');
     if(!smp.items.length){ noMatches(rn, rm); return; }
-    if(rn) rn.textContent = 'Release the marble'; if(rm) rm.textContent = 'drag it along the gate, let go — or tap Release';
+    if(rn) rn.textContent = '—'; if(rm) rm.textContent = '';
     var btn = document.getElementById('marbleBtn'); if(btn) btn.textContent = 'Release the marble';
   }
   function releaseMarble(){
@@ -5549,7 +5586,7 @@
     setDipSlipTop(DIP_TOP_HIDDEN, false);
     var rn = document.getElementById('dipResultName'), rm = document.getElementById('dipResultMeta');
     if(!dipState.winner){ noMatches(rn, rm); return; }
-    if(rn) rn.textContent = 'Reach into the bag'; if(rm) rm.textContent = 'drag the slip up out of the bag';
+    if(rn) rn.textContent = '—'; if(rm) rm.textContent = '';
     var btn = document.getElementById('dipBtn'); if(btn) btn.textContent = 'Pull a slip';
   }
   function completeDipPull(){
@@ -5776,7 +5813,7 @@
     var st = document.getElementById('fireworksStage'); if(st) st.classList.remove('has-launched');
     var rn = document.getElementById('fireworksResultName'), rm = document.getElementById('fireworksResultMeta');
     if(!filtered().length){ noMatches(rn, rm); fwDrawIdle(); return; }
-    if(rn) rn.textContent = 'Launch a firework'; if(rm) rm.textContent = 'pick a rocket — the burst spells out tonight\'s dinner';
+    if(rn) rn.textContent = '—'; if(rm) rm.textContent = '';
     fwSelectType(fireworksState.type, true);
     fwDrawIdle();
   }
@@ -6169,7 +6206,7 @@
     kaleidoState.rot = Math.random() * 360; kaleidoState.winner = null;
     var rn = document.getElementById('kaleidoResultName'), rm = document.getElementById('kaleidoResultMeta');
     if(!filtered().length){ noMatches(rn, rm); kaleidoSetCentre('No matches', 'loosen the filters', false); drawKaleido(kaleidoState.rot, 1); return; }
-    if(rn) rn.textContent = 'Twist the kaleidoscope'; if(rm) rm.textContent = 'the pattern settles on dinner in the middle';
+    if(rn) rn.textContent = '—'; if(rm) rm.textContent = '';
     kaleidoSetCentre('Twist me', 'drag ↻ round the tube', false);
     drawKaleido(kaleidoState.rot, 1);
   }
@@ -6362,7 +6399,7 @@
     var rn = document.getElementById('slingResultName'), rm = document.getElementById('slingResultMeta');
     var btn = document.getElementById('slingBtn'); if(btn) btn.textContent = 'Launch with a flick';
     if(!list.length){ noMatches(rn, rm); }
-    else { if(rn) rn.textContent = 'Pull the stone back'; if(rm) rm.textContent = 'drag it back — further back flies further'; }
+    else { if(rn) rn.textContent = '—'; if(rm) rm.textContent = ''; }
     slingApplyCam(); slingDrawBands();
   }
   function slingLaunch(power){
@@ -6531,7 +6568,7 @@
     var rn = document.getElementById('horseResultName'), rm = document.getElementById('horseResultMeta');
     var btn = document.getElementById('horseBtn'); if(btn) btn.textContent = 'Start the race';
     if(!items.length){ noMatches(rn, rm); return; }
-    if(rn) rn.textContent = 'Race day'; if(rm) rm.textContent = 'five horses, five dinners — first past the post wins';
+    if(rn) rn.textContent = '—'; if(rm) rm.textContent = '';
   }
   function startHorseRace(){
     if(pickerBusy || horseState.racing) return;
@@ -6670,7 +6707,7 @@
     var rn = document.getElementById('skeeResultName'), rm = document.getElementById('skeeResultMeta');
     var btn = document.getElementById('skeeBtn'); if(btn) btn.textContent = 'Roll the ball';
     if(!skeeState.items.length){ noMatches(rn, rm); }
-    else { if(rn) rn.textContent = 'Roll the ball'; if(rm) rm.textContent = 'drag down & sideways to aim, let go — the hole it drops into is dinner'; }
+    else { if(rn) rn.textContent = '—'; if(rm) rm.textContent = ''; }
     skeePlaceBall(); skeeDrawAim();
   }
   function skeeRoll(power, aim){
@@ -6968,7 +7005,7 @@
     var rn = document.getElementById('pusherResultName'), rm = document.getElementById('pusherResultMeta');
     var btn = document.getElementById('pusherBtn'); if(btn) btn.textContent = 'Drop a coin';
     if(!pusherState.items.length){ noMatches(rn, rm); }
-    else { if(rn) rn.textContent = 'Drop a coin'; if(rm) rm.textContent = 'every coin hides a restaurant — keep dropping, and the first coin to tumble into the tray reveals its one'; }
+    else { if(rn) rn.textContent = '—'; if(rm) rm.textContent = ''; }
     pusherPlace();
   }
   function pusherDrop(){
@@ -7221,7 +7258,7 @@
     var rn = document.getElementById('flipResultName'), rm = document.getElementById('flipResultMeta');
     var btn = document.getElementById('flipBtn'); if(btn) btn.textContent = 'Flip the coin';
     if(!flipState.items.length){ noMatches(rn, rm); }
-    else { if(rn) rn.textContent = 'Flip the coin'; if(rm) rm.textContent = 'two hidden restaurants — heads or tails decides which one turns face-up'; }
+    else { if(rn) rn.textContent = '—'; if(rm) rm.textContent = ''; }
     flipPlace();
   }
   function flipCoin(){
@@ -7369,7 +7406,7 @@
     var rn = document.getElementById('volcResultName'), rm = document.getElementById('volcResultMeta');
     var btn = document.getElementById('volcBtn'); if(btn) btn.textContent = 'Erupt';
     if(!filtered().length){ noMatches(rn, rm); }
-    else { if(rn) rn.textContent = 'Wake the volcano'; if(rm) rm.textContent = 'tap Erupt — the big rock it throws out carries dinner\u2019s name'; }
+    else { if(rn) rn.textContent = '—'; if(rm) rm.textContent = ''; }
   }
   function eruptVolcano(){
     if(pickerBusy || volcState.phase !== 'idle') return;
@@ -7586,7 +7623,7 @@
     var rn = document.getElementById('holeResultName'), rm = document.getElementById('holeResultMeta');
     var btn = document.getElementById('holeBtn'); if(btn) btn.textContent = 'Collapse';
     if(!holeState.items.length){ noMatches(rn, rm); }
-    else { if(rn) rn.textContent = 'Planets in orbit'; if(rm) rm.textContent = 'tap Collapse — the hole swallows them one by one, and the last planet left is dinner'; }
+    else { if(rn) rn.textContent = '—'; if(rm) rm.textContent = ''; }
     holePlace();
     holeLoop();
   }
@@ -7777,7 +7814,7 @@
     var rn = document.getElementById('ufoResultName'), rm = document.getElementById('ufoResultMeta');
     var btn = document.getElementById('ufoBtn'); if(btn) btn.textContent = 'Call the UFO';
     if(!filtered().length){ noMatches(rn, rm); }
-    else { if(rn) rn.textContent = 'Nobody out there?'; if(rm) rm.textContent = 'tap Call — whatever name appears in the beam is dinner'; }
+    else { if(rn) rn.textContent = '—'; if(rm) rm.textContent = ''; }
   }
   function callUfo(){
     if(pickerBusy || ufoState.phase !== 'idle') return;
@@ -7843,7 +7880,7 @@
         var mp = document.getElementById('magicPhrase'), mn = document.getElementById('magicName'), mm = document.getElementById('magicMeta');
         if(mp) mp.textContent = 'Ask me what to eat'; if(mn) mn.textContent = '?'; if(mm) mm.textContent = '';
         var sr = document.getElementById('slotResult'), sm2 = document.getElementById('slotMeta');
-        if(sr) sr.textContent = 'Tap Spin to play'; if(sm2) sm2.textContent = '';
+        if(sr) sr.textContent = '—'; if(sm2) sm2.textContent = '';
         /* All three reels start on a dash — the price reel only shows
            $ / $$ / $$$ once a spin has actually landed on a place. */
         ['slotReel1','slotReel2','slotReel3'].forEach(function(id){ var el = document.getElementById(id); if(el) el.textContent = '—'; });
@@ -7851,6 +7888,9 @@
     } finally { refreshingPickers = false; }
   }
 
+  restoreLastMall();
+  var nomallBtn = document.getElementById('nomallBtn');
+  if(nomallBtn) nomallBtn.addEventListener('click', openSettingsToMall);
   buildChips();
   updateCount();
   buildPool();
