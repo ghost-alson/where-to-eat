@@ -139,7 +139,7 @@
     padding:max(16px, env(safe-area-inset-top)) 20px 14px; border-bottom:1px solid var(--line);
   }
   .sheet-head h2{margin:0; font-size:15px; font-weight:700; letter-spacing:.2em; text-transform:uppercase;}
-  .sheet-body{overflow-y:auto; padding:6px 20px 30px; -webkit-overflow-scrolling:touch;}
+  .sheet-body{overflow-y:auto; padding:6px 20px calc(30px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); -webkit-overflow-scrolling:touch;}
   .sect{padding:20px 0 4px; border-bottom:1px solid var(--line);}
   .sect:last-child{border-bottom:0;}
   .sect h3{margin:0 0 6px; font-size:11px; font-weight:700; letter-spacing:.22em; text-transform:uppercase; color:var(--ink-2);}
@@ -204,6 +204,16 @@
   .text-btn{min-height:36px; font-size:13px; font-weight:600; letter-spacing:.06em; text-decoration:underline; text-underline-offset:3px; padding:4px 2px;}
   .switch-row{display:flex; align-items:center; justify-content:space-between; min-height:48px; padding:4px 0;}
   .switch-row span{font-size:15px;}
+  /* Audio is a plain toggle row in Settings — no collapsible, just
+     the label and the on/off switch, sized like the other section
+     headers so it sits naturally among them. */
+  .audio-row span{font-size:16px; font-weight:600;}
+  /* Shared cache is the FIRST item in About: one label, then the
+     masked field directly below it — nothing else. It sits at the
+     very top of the section, and the version line follows below. */
+  .about-cache{margin-top:0;}
+  .about-cache + .version{margin-top:16px;}
+  .about-cache-label{display:block; margin:0 0 8px; font-size:11px; font-weight:700; letter-spacing:.22em; text-transform:uppercase; color:var(--ink-2);}
   .switch{position:relative; width:52px; height:30px; flex:none;}
   .switch input{position:absolute; opacity:0; width:100%; height:100%; margin:0; cursor:pointer;}
   .switch .rail{position:absolute; inset:0; border-radius:999px; background:var(--chip-bg); border:1px solid var(--line); transition:background .2s;}
@@ -221,14 +231,6 @@
   .key-status{margin-top:8px; font-size:12.5px; color:var(--ink-2); min-height:18px;}
   .version{padding:20px 0 8px; font-size:12.5px; line-height:1.9; color:var(--ink-3); letter-spacing:.04em;}
   .version b{color:var(--ink-2); font-weight:600;}
-  .done-bar{
-    padding:12px 20px calc(14px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
-    border-top:1px solid var(--line);
-  }
-  .done-btn{
-    width:100%; min-height:52px; background:var(--ink); color:var(--bg);
-    font-size:13px; font-weight:700; letter-spacing:.24em; text-transform:uppercase;
-  }
   /* ---------- changelog popup ---------- */
   .modal-scrim{
     position:fixed; inset:0; background:var(--scrim); z-index:70;
@@ -350,12 +352,8 @@
   .switch .rail{ border:1.8px solid var(--ink); border-radius:255px 14px 225px 14px/14px 225px 14px 255px; background:var(--sheet-bg); }
   .switch .rail::after{ background:var(--ink-3); border-radius:48% 52% 55% 45%/52% 46% 54% 48%; }
   .switch-row span{ font-size:16px; }
-  .done-btn{
-    font-family:"Patrick Hand", cursive; letter-spacing:.22em; font-size:15px;
-    border:2px solid var(--ink);
-    border-radius:225px 16px 255px 16px/16px 255px 16px 225px;
-  }
-  .done-bar{ border-top:2px solid var(--line-strong); }
+  .audio-row span{ font-family:"Patrick Hand", cursive; font-size:17px; font-weight:400; }
+  .about-cache-label{ font-family:"Patrick Hand", cursive; letter-spacing:.16em; font-size:13px; }
   .version{ font-family:"Patrick Hand", cursive; font-size:14px; letter-spacing:.02em; }
   .modal{ border:2px solid var(--ink); border-radius:255px 16px 225px 16px/16px 225px 16px 255px; }
   .modal-head h3{ font-family:"Patrick Hand", cursive; letter-spacing:.16em; font-size:16px; text-transform:none; }
@@ -425,21 +423,45 @@
   }
   .header-gap{flex:none; height:26px;}
   @media (max-width:480px){ .header-gap{height:20px;} }
-  .picker-root{flex:1; min-height:0; display:flex; flex-direction:column; position:relative;}
-  /* Picker content is vertically centred in the space under the
-     header, so no mode leaves a big empty area at the bottom. */
-  .mode-panel{flex:1; min-height:0; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:0 20px 26px; overflow:hidden;}
+  .picker-root{flex:1; min-height:0; display:flex; flex-direction:column; position:relative; --mode-head-h:96px;}
+  /* One fixed layout for every game, so nothing moves when you
+     switch games:
+       1. Title + instruction — PINNED at the top: .mode-head is
+          absolute, exactly --mode-head-h tall, at the same height
+          in all 30 games.
+       2. Game stage — STARTS at the same height in every game:
+          the panel is a top-aligned column (justify-content:
+          flex-start) whose top padding is exactly --mode-head-h,
+          so the first in-flow child — the stage — always begins
+          at that same fixed offset, never centred. (Before, the
+          body was vertically centred under the head, so taller
+          games started higher and shorter games sank lower.)
+       3. Button — at the same height in every game that has one:
+          the action button is the panel's last child and its
+          margin-top:auto pins it to the panel's bottom edge
+          (panel height is identical whichever game is showing),
+          so Spin / Roll / Drop always sit at one consistent
+          vertical position instead of floating under each stage. */
+  .mode-panel{flex:1; min-height:0; display:flex; flex-direction:column; align-items:center; justify-content:flex-start; position:relative; padding:var(--mode-head-h) 20px 26px; overflow:hidden;}
   .mode-panel[hidden]{display:none !important;}
-  /* Every picker opens the same way: its name at the top, with a
-     one-line how-to right under it — and no other text anywhere. */
-  .mode-head{flex:none; width:100%; text-align:center; margin-bottom:14px; padding:0 4px;}
-  .mode-title{font-family:"Caveat",cursive; font-weight:700; font-size:clamp(27px,6.6vw,36px); line-height:1.05; color:var(--ink);}
+  /* The no-mall panel is a prompt, not a game — no title block,
+     no stage, so it keeps its centred layout and full panel. */
+  #mode-nomall{padding-top:0; justify-content:center;}
+  #mode-nomall .mode-action{margin-top:18px;}
+  .mode-head{
+    position:absolute; top:0; left:0; right:0; height:var(--mode-head-h);
+    display:flex; flex-direction:column; align-items:center; justify-content:flex-start;
+    text-align:center; margin:0; padding:2px 24px 0; pointer-events:none; z-index:6;
+  }
+  /* Fixed-height title line: the instruction always starts at the
+     same offset under it, even if a title ever wraps. */
+  .mode-title{height:38px; flex:none; display:flex; align-items:flex-start; justify-content:center; font-family:"Caveat",cursive; font-weight:700; font-size:clamp(27px,6.6vw,36px); line-height:1.05; color:var(--ink);}
   .mode-how{margin:3px 0 0; font-family:"Patrick Hand",cursive; font-size:14.5px; line-height:1.35; color:var(--ink-2);}
   /* The vertical wheel must STRETCH to the full panel width: with the
      panel's align-items:center its absolutely-positioned track gave it
      a content width of 0, so the items and centre lines collapsed to
      nothing and the wheel rendered blank. Stretch it, full width. */
-  #mode-vertical{padding:0; align-items:stretch; justify-content:flex-start;}
+  #mode-vertical{padding:var(--mode-head-h) 0 0; align-items:stretch; justify-content:flex-start;}
   #mode-vertical .wheel-wrap{width:100%; align-self:stretch; flex:1 1 auto; min-height:0;}
   #mode-vertical .hint{padding-left:20px; padding-right:20px;}
   .mode-action{
@@ -449,7 +471,16 @@
     border:2px solid var(--ink); border-radius:225px 16px 255px 16px/16px 255px 16px 225px;
   }
   .mode-action:active{transform:scale(.96) rotate(-.5deg);}
-  .mode-result{text-align:center; margin-top:20px; padding:0 8px;}
+  /* Button pinned to one fixed height: as the panel's last child,
+     margin-top:auto pushes it to the bottom of the (identically
+     sized) panel in every game. Claw's buttons live in a wrapper,
+     so the wrapper is pinned instead. The result's bottom margin
+     and the stages' bottom margins below guarantee a minimum gap
+     above the button even when a tall game fills the panel. */
+  .mode-panel > .mode-action{margin-top:auto;}
+  .mode-panel > .claw-actions{margin-top:auto;}
+  #mode-slot .slot-wrap, #mode-scratch .scratch-wrap, #mode-magic .magic-ball, #mode-fortune .fortune-stage{margin-bottom:18px;}
+  .mode-result{text-align:center; margin-top:20px; margin-bottom:18px; padding:0 8px;}
   /* Circular wheel: the result line (prompt vs landed pick) sits in a
      FIXED-height box so swapping its text — including the empty meta
      while spinning — can never grow or shrink the panel and shift
@@ -1530,28 +1561,9 @@
       </div>
 
       <div class="sect">
-        <button class="sect-toggle" id="audioToggle" type="button" aria-expanded="false" aria-controls="audioBody">
-          <span class="sect-toggle-label">Audio</span>
-          <span class="chev" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></svg></span>
-        </button>
-        <div class="sect-body" id="audioBody" hidden>
-          <div class="switch-row">
-            <span>Sound</span>
-            <label class="switch"><input type="checkbox" id="soundSwitch" checked><span class="rail"></span></label>
-          </div>
-        </div>
-      </div>
-
-      <div class="sect">
-        <button class="sect-toggle" id="sharedToggle" type="button" aria-expanded="false" aria-controls="sharedBody">
-          <span class="sect-toggle-label">Shared cache</span>
-          <span class="chev" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></svg></span>
-        </button>
-        <div class="sect-body" id="sharedBody" hidden>
-          <div class="worker-url-row">
-            <input class="key" id="workerUrlInput" type="text" autocomplete="off" spellcheck="false" disabled>
-          </div>
-          <div class="key-status" id="workerUrlStatus"></div>
+        <div class="switch-row audio-row">
+          <span>Audio</span>
+          <label class="switch"><input type="checkbox" id="soundSwitch" checked aria-label="Turn sound on or off"><span class="rail"></span></label>
         </div>
       </div>
 
@@ -1561,14 +1573,19 @@
           <span class="chev" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></svg></span>
         </button>
         <div class="sect-body" id="aboutBody" hidden>
+          <div class="about-cache">
+            <span class="about-cache-label" id="workerUrlLabel">Shared cache</span>
+            <div class="worker-url-row">
+              <input class="key" id="workerUrlInput" type="text" autocomplete="off" spellcheck="false" disabled aria-labelledby="workerUrlLabel">
+            </div>
+          </div>
           <div class="version">
-            <b>Where to eat?</b> · v0.25.0<br>
+            <b>Where to eat?</b> · v0.30.0<br>
             <button class="text-btn" id="changelogBtn" type="button" style="padding-left:0;">Changelog</button>
           </div>
         </div>
       </div>
     </div>
-    <div class="done-bar"><button class="done-btn" id="doneBtn">Done</button></div>
   </section>
 
   <div class="modal-scrim" id="changelogScrim"></div>
@@ -1579,7 +1596,12 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>
       </button>
     </div>
-    <p><b>v0.25.0</b> — ION Orchard is live now, like every other mall. Its old baked-in snapshot of 70 places is gone — it never did a lookup, so it could only ever go stale as shops opened and closed. Picking ION now runs the same live lookup through the shared backend as any other mall, and its list is cached for 30 days and refreshed after that, the same as everywhere else.</p>
+    <p><b>v0.30.0</b> — In Settings → About, Shared cache is now the first item — its label and the masked field sit at the very top of the section, above the version line and Changelog button.</p>
+    <p><b>v0.29.0</b> — Every game now lines up the same way. The title and instruction stay pinned at the top, the game stage itself now starts at that same fixed height in all thirty games (it used to be centred, so taller games started higher and shorter ones lower), and the button — Spin, Roll, Drop and the rest — is pinned at one consistent height at the bottom in every game that has one, instead of floating at a different height per game.</p>
+    <p><b>v0.28.0</b> — The chooser is now just “Choose games” — the title, the list of games and the close button, with the explanatory text and the Surprise me button removed.</p>
+    <p><b>v0.27.0</b> — Every game's title now sits at exactly the same height. The name of the game and the one-line instruction under it used to drift up or down depending on how tall that game's stage was, because they were centred together with everything else. Now the title block is pinned to a fixed spot at the top of every picker, and the game itself centres in the space below it — switch games and the title and instruction never move.</p>
+    <p><b>v0.26.0</b> — Settings tidy-up. Shared cache no longer has its own section — it lives inside About now, as just one label with the masked backend address in the field below it, and no other text. Audio is no longer a collapsible section either: it's a single toggle in Settings that turns sound on or off. And the Done button at the bottom of Settings is gone — the ✕ at the top closes Settings, so it was doing the same job twice.</p>
+    <p><b>v0.25.0</b> — ION Orchard is live now, like every other mall.</p> Its old baked-in snapshot of 70 places is gone — it never did a lookup, so it could only ever go stale as shops opened and closed. Picking ION now runs the same live lookup through the shared backend as any other mall, and its list is cached for 30 days and refreshed after that, the same as everywhere else.</p>
     <p><b>v0.24.0</b> — Popups behave, pickers introduce themselves, and the app remembers your mall. The Changelog and Choose picker popups could end up open at the same time, stacked on top of each other — now only one popup can ever be open: opening Settings, the Changelog or the picker chooser first closes whichever was open. Every picker now starts with its name at the top and a one-line how-to right under it, the same way in all thirty games, and the scattered hint lines and prompt text elsewhere are gone — the result area only shows the pick itself. The app also remembers the last mall you used and reopens on it; on a very first open no mall is chosen yet and no game can be played until you pick one in Settings. In Settings, the Wheel section is now called Audio and the Long spin switch is gone (spins stay long), the Shared cache address is shown masked with its explainer text removed, and the data line under About is gone.</p>
     <p><b>v0.23.0</b> — Zero setup, and installable. The shared backend's address is now built into the app, so it works the moment it first opens — nobody has to paste a Worker URL any more, and the Shared cache field in Settings is locked display-only, showing the built-in address. The app is also a proper PWA now: it has a web app manifest and a pencil-sketch wheel icon, can be added to the home screen and opened full-screen like an app, and a service worker caches the app shell so the UI still opens offline (mall lists you've already loaded stay on the device as before).</p>
     <p><b>v0.22.0</b> — The Google lookup moves to a shared backend. A small Cloudflare Worker now does the Google Places lookup for everyone sharing the app: the API key lives on the server as a secret and is no longer stored in the app at all, and mall lists are cached on the backend, so the first person to look up a mall covers everyone else. In Settings, the old Google Places key field is replaced by a Worker URL field (Settings → Shared cache) — paste the backend's URL there once and every mall loads through it. Mall lists are now cached for 30 days, on your device and on the backend.</p>
@@ -1633,16 +1655,14 @@
   </div>
 
   <div class="modal-scrim" id="modeScrim"></div>
-  <div class="modal mode-modal" id="modeModal" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Choose picker">
+  <div class="modal mode-modal" id="modeModal" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Choose games">
     <div class="modal-head">
-      <h3>Choose picker</h3>
-      <button class="icon-btn" id="modeClose" aria-label="Close picker chooser">
+      <h3>Choose games</h3>
+      <button class="icon-btn" id="modeClose" aria-label="Close">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>
       </button>
     </div>
-    <p>A new picker is chosen at random each time you open the app — or pick one yourself:</p>
     <div id="modeList"></div>
-    <button class="mode-action mode-random-btn" id="modeRandomBtn" type="button">Surprise me — random picker</button>
   </div>
 
 <script>
@@ -2742,7 +2762,6 @@
   document.getElementById('settingsBtn').addEventListener('click', function(e){ e.stopPropagation(); openSettings(); });
   document.getElementById('mallLine').addEventListener('click', function(e){ e.stopPropagation(); openSettingsToMall(); });
   document.getElementById('closeBtn').addEventListener('click', closeSettings);
-  document.getElementById('doneBtn').addEventListener('click', closeSettings);
   document.getElementById('scrim').addEventListener('click', closeSettings);
 
   /* ---------------- changelog popup ---------------- */
@@ -3102,7 +3121,7 @@
     var token = ++loadToken;
     var workerUrl = getWorkerUrl();
     if(!workerUrl){
-      mallStatus.textContent = "Shared backend isn't set up yet — paste the Worker URL in Settings → Shared cache." + (currentMallName() ? ' Still on ' + currentMallName() + '.' : '');
+      mallStatus.textContent = "Shared backend isn't set up yet — check Settings → About." + (currentMallName() ? ' Still on ' + currentMallName() + '.' : '');
       renderMallList();
       return;
     }
@@ -3166,12 +3185,11 @@
      localStorage by the old in-app key field is deleted — the key
      lives on the server now and must not linger on the device. ---- */
   var workerUrlInput = document.getElementById('workerUrlInput');
-  var workerUrlStatus = document.getElementById('workerUrlStatus');
   function loadWorkerUrlField(){
     /* the address itself is never shown: the field displays it masked */
+    if(!workerUrlInput) return;
     workerUrlInput.value = '••••••••••••••••••••••••••••';
     workerUrlInput.disabled = true;
-    workerUrlStatus.textContent = '';
     try{ window.localStorage.removeItem('eat-what-wheel:google-places-api-key'); }catch(e){}
   }
   loadWorkerUrlField();
