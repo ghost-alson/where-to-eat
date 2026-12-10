@@ -540,11 +540,30 @@
   .bottle-stage{cursor:grab; touch-action:none;}
   .bottle-stage:active{cursor:grabbing;}
   .bottle-table,.dart-board{position:absolute; inset:0; border-radius:50%; border:2.5px solid var(--ink);}
-  .dart-board{background:radial-gradient(circle, transparent 0 17%, rgba(127,127,127,.10) 17% 18%, transparent 18% 48%, rgba(127,127,127,.10) 48% 49%, transparent 49% 78%, rgba(127,127,127,.12) 78% 79%, transparent 79%);}
+  /* Dartboard, decluttered (v0.32.0): no restaurant names on the
+     board at all — the eight full names used to be crammed around
+     the rim at a radius whose arc per segment (~90px) was narrower
+     than the labels themselves, so long names wrapped and overlapped
+     their neighbours into an unreadable ring. The board is now just
+     a board: a bullseye, two light rings, eight segment spokes, and
+     one small number per segment at the rim. The winning segment's
+     number is highlighted and the restaurant's name shows in the
+     result line below, like every other game. */
+  .dart-board{background:
+    radial-gradient(circle, var(--ink) 0 3.5%, transparent 4.5%),
+    radial-gradient(circle, transparent 0 16%, rgba(127,127,127,.12) 16% 17.5%, transparent 17.5% 62%, rgba(127,127,127,.12) 62% 63.5%, transparent 63.5%),
+    repeating-conic-gradient(from -22.5deg, rgba(127,127,127,.16) 0deg 1deg, transparent 1deg 45deg);}
+  .dart-num{position:absolute; width:30px; height:30px; margin:-15px 0 0 -15px; display:grid; place-items:center; text-align:center; font-family:"Patrick Hand",cursive; font-size:15px; line-height:1; color:var(--ink-2); pointer-events:none;}
+  .dart-num.is-winner{color:var(--ink); font-weight:700; font-size:18px;}
   .round-label{position:absolute; width:104px; margin-left:-52px; margin-top:-14px; text-align:center; font-family:"Caveat",cursive; font-weight:600; font-size:15.5px; line-height:1.02; color:var(--ink-2);}
   .round-label.is-winner{color:var(--ink); font-weight:700; font-size:17px;}
   .bottle-el{position:absolute; left:50%; top:50%; width:56px; height:120px; margin:-60px 0 0 -28px; color:var(--ink); transform-origin:50% 50%; pointer-events:none;}
-  .dart-el{position:absolute; width:54px; height:54px; margin:-8px 0 0 -6px; color:var(--ink); z-index:5; animation:dartIn .18s ease-out;}
+  /* The dart's TIP is at (10,44) in its 54x54 box, so the negative
+     margins anchor exactly that point on the landing spot (the old
+     -8px/-6px margins floated the dart up-left of the segment it
+     had supposedly hit), and the zoom-in animation scales around
+     the tip so it stays pinned while the dart "arrives". */
+  .dart-el{position:absolute; width:54px; height:54px; margin:-44px 0 0 -10px; color:var(--ink); z-index:5; transform-origin:10px 44px; animation:dartIn .18s ease-out;}
   @keyframes dartIn{from{transform:scale(1.7) rotate(-8deg); opacity:.4}to{transform:scale(1) rotate(0); opacity:1}}
   @media (prefers-reduced-motion: reduce){ .dart-el{animation:none;} }
   /* fortune cookie */
@@ -1228,8 +1247,8 @@
       </div>
 
       <div class="mode-panel" id="mode-dart" hidden>
-        <div class="mode-head"><div class="mode-title">Dartboard Dinner</div><p class="mode-how">Tap the board, or flick at it, to throw the dart.</p></div>
-        <div class="dart-stage" id="dartStage" style="cursor:grab; touch-action:none;"><div class="dart-board" id="dartBoard"></div><div class="dart-el" id="dartEl" hidden><svg width="54" height="54" viewBox="0 0 54 54" fill="none" aria-hidden="true"><line x1="10" y1="44" x2="34" y2="20" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M34 20 l14 -12 -3 11 9 3 -13 5 Z" stroke="currentColor" stroke-width="1.6" fill="rgba(127,127,127,.10)" stroke-linejoin="round"/></svg></div></div>
+        <div class="mode-head"><div class="mode-title">Dartboard Dinner</div><p class="mode-how">Tap the board to throw the dart.</p></div>
+        <div class="dart-stage" id="dartStage" role="button" tabindex="0" aria-label="Dartboard — tap to throw the dart" title="Tap to throw the dart" style="cursor:pointer; touch-action:none;"><div class="dart-board" id="dartBoard"></div><div class="dart-el" id="dartEl" hidden><svg width="54" height="54" viewBox="0 0 54 54" fill="none" aria-hidden="true"><line x1="10" y1="44" x2="34" y2="20" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M34 20 l14 -12 -3 11 9 3 -13 5 Z" stroke="currentColor" stroke-width="1.6" fill="rgba(127,127,127,.10)" stroke-linejoin="round"/></svg></div></div>
         <div class="mode-result"><div class="result-name" id="dartResultName">—</div><div class="result-meta" id="dartResultMeta"></div></div>
       </div>
 
@@ -1553,7 +1572,7 @@
             </div>
           </div>
           <div class="version">
-            <b>Where to eat?</b> · v0.31.0<br>
+            <b>Where to eat?</b> · v0.32.0<br>
             <button class="text-btn" id="changelogBtn" type="button" style="padding-left:0;">Changelog</button>
           </div>
         </div>
@@ -1569,6 +1588,7 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>
       </button>
     </div>
+    <p><b>v0.32.0</b> — Dartboard Dinner, fixed and decluttered. Throwing works properly now: the old flick detection had a dead zone — a tap that drifted a little, or a gentle flick, matched neither the tap nor the flick test and the dart never threw. Now any tap or flick on the board throws, and the dart lands with its tip inside the segment it picked instead of floating offset from it. The board itself is calmer too: the eight full restaurant names crammed around the rim overlapped into an unreadable ring, so each segment now carries just its number, with light rings and segment lines — the winning name shows below the board, like every other game.</p>
     <p><b>v0.31.0</b> — No start buttons any more: every game is played right on the game itself. Tap the circular wheel, the slot machine, the bottle, the bingo cage or the race track to set them going; drag-and-let-go drops the Plinko ball, the claw and the hook; and tapping a finished game — a scratched card, a picked card, an opened box, a popped balloon, a landed marble — deals the next round. The instructions under each title now say exactly what to tap or drag.</p>
     <p><b>v0.30.0</b> — In Settings → About, Shared cache is now the first item — its label and the masked field sit at the very top of the section, above the version line and Changelog button.</p>
     <p><b>v0.29.0</b> — Every game now lines up the same way. The title and instruction stay pinned at the top, the game stage itself now starts at that same fixed height in all thirty games (it used to be centred, so taller games started higher and shorter ones lower), and the button — Spin, Roll, Drop and the rest — is pinned at one consistent height at the bottom in every game that has one, instead of floating at a different height per game.</p>
@@ -3850,17 +3870,22 @@
   function buildDart(){
     var smp = sampleWithWinner(8); dartState.items = smp.items; dartState.winner = smp.winner; dartState.wi = smp.wi;
     var board = document.getElementById('dartBoard'); if(!board) return;
-    board.querySelectorAll('.round-label').forEach(function(el){ el.remove(); });
-    var stageEl = document.getElementById('dartStage'); var size = stageEl ? stageEl.clientWidth || 320 : 320;
+    board.querySelectorAll('.dart-num').forEach(function(el){ el.remove(); });
     var dartEl = document.getElementById('dartEl'); if(dartEl) dartEl.hidden = true;
     var rn = document.getElementById('dartResultName'), rm = document.getElementById('dartResultMeta');
     if(!smp.items.length){ noMatches(rn, rm); return; }
     if(rn) rn.textContent = '—'; if(rm) rm.textContent = '';
+    /* Numbers only on the board — one per segment, set in percent
+       so they sit at the rim whatever size the stage renders at
+       (the board is often built while its panel is still hidden,
+       when a pixel size would just be a guess). The restaurant
+       behind each number is dartState.items[i]; its name only ever
+       appears in the result line below, when the dart lands there. */
     smp.items.forEach(function(pl, i){
-      var ang = i * (360 / smp.items.length); var rad = ang * Math.PI / 180; var R = size * 0.36;
-      var lab = document.createElement('div'); lab.className = 'round-label'; lab.dataset.idx = i;
-      lab.style.left = (size / 2 + R * Math.sin(rad)) + 'px'; lab.style.top = (size / 2 - R * Math.cos(rad)) + 'px';
-      lab.style.transform = 'rotate(' + ang + 'deg)'; lab.textContent = pl.n;
+      var ang = i * (360 / smp.items.length); var rad = ang * Math.PI / 180;
+      var lab = document.createElement('div'); lab.className = 'dart-num'; lab.dataset.idx = i;
+      lab.style.left = (50 + 42 * Math.sin(rad)) + '%'; lab.style.top = (50 - 42 * Math.cos(rad)) + '%';
+      lab.textContent = i + 1;
       board.appendChild(lab);
     });
   }
@@ -3871,13 +3896,20 @@
     sfxDartThrow();
     var wi = Math.floor(Math.random() * dartState.items.length);
     var winner = dartState.items[wi]; dartState.wi = wi; dartState.winner = winner;
-    var stageEl = document.getElementById('dartStage'); var size = stageEl ? stageEl.clientWidth || 320 : 320;
-    var ang = wi * (360 / dartState.items.length); var rad = ang * Math.PI / 180; var R = size * 0.36;
+    /* The dart lands INSIDE the winning segment: a jitter of up to
+       ±16° (the segment spans ±22.5°) and a radius in the segment's
+       body, so it never sits on a spoke line or on the number at
+       the rim, and the segment it sticks in is always the segment
+       whose restaurant is named below. Pure luck — the throw is
+       never aimed by where or how the user taps. */
+    var jitter = (Math.random() * 32 - 16);
+    var ang = wi * (360 / dartState.items.length) + jitter; var rad = ang * Math.PI / 180;
+    var rf = 20 + Math.random() * 17;   /* % of the stage from centre */
     var dartEl = document.getElementById('dartEl');
-    dartEl.style.left = (size / 2 + R * Math.sin(rad)) + 'px';
-    dartEl.style.top = (size / 2 - R * Math.cos(rad)) + 'px';
+    dartEl.style.left = (50 + rf * Math.sin(rad)) + '%';
+    dartEl.style.top = (50 - rf * Math.cos(rad)) + '%';
     dartEl.hidden = true; void dartEl.offsetWidth; dartEl.hidden = false;
-    document.querySelectorAll('#dartBoard .round-label').forEach(function(lab){ lab.classList.toggle('is-winner', parseInt(lab.dataset.idx, 10) === wi); });
+    document.querySelectorAll('#dartBoard .dart-num').forEach(function(lab){ lab.classList.toggle('is-winner', parseInt(lab.dataset.idx, 10) === wi); });
     document.getElementById('dartResultName').textContent = winner.n;
     document.getElementById('dartResultMeta').textContent = metaOf(winner);
     state.winner = winner; celebratePick();
@@ -3886,43 +3918,34 @@
   }
   var dartBtn = document.getElementById('dartBtn');
   if(dartBtn) dartBtn.addEventListener('click', throwDart);
-  /* Flick to throw: a fast swipe / flick anywhere on the board
-     throws the dart — velocity and distance decide, so a slow drag
-     does nothing and a sharp flick always throws. Mouse drags work
-     the same way. */
+  /* Tap OR flick to throw — either way, releasing on the board
+     throws. The old handler gated the throw on velocity/distance
+     thresholds (a flick had to travel >42px fast enough, a tap had
+     to move <14px and lift within 500ms), which left a dead zone in
+     between: a slightly drifting tap, a gentle flick or a slow
+     press matched NEITHER branch and the dart simply never threw —
+     the board felt broken. Now every completed press on the board
+     throws exactly once, however it was made; a cancelled touch
+     (finger slid off into a scroll, call interruption) does not.
+     The dart is luck-based, so where the press lands never aims it. */
   (function(){
     var stageEl = document.getElementById('dartStage'); if(!stageEl) return;
-    var flick = null;
+    var pressId = null;
     stageEl.addEventListener('pointerdown', function(e){
       if(pickerBusy) return;
-      flick = {id:e.pointerId, x:e.clientX, y:e.clientY, t:performance.now(), lastX:e.clientX, lastY:e.clientY, lastT:performance.now(), vx:0, vy:0, moved:0};
+      pressId = e.pointerId;
       try{ stageEl.setPointerCapture(e.pointerId); }catch(err){}
+      e.preventDefault();
     });
-    stageEl.addEventListener('pointermove', function(e){
-      if(!flick || e.pointerId !== flick.id) return;
-      var now = performance.now(); var dt = Math.max(1, now - flick.lastT);
-      var dx = e.clientX - flick.lastX, dy = e.clientY - flick.lastY;
-      flick.vx = flick.vx*0.6 + (dx/dt*1000)*0.4;
-      flick.vy = flick.vy*0.6 + (dy/dt*1000)*0.4;
-      flick.moved += Math.abs(dx)+Math.abs(dy);
-      flick.lastX = e.clientX; flick.lastY = e.clientY; flick.lastT = now;
+    stageEl.addEventListener('pointerup', function(e){
+      if(pressId === null || e.pointerId !== pressId) return;
+      pressId = null;
+      throwDart();
     });
-    function endFlick(e){
-      if(!flick || (e.pointerId !== undefined && e.pointerId !== flick.id)) return;
-      var f = flick; flick = null;
-      var totalDist = Math.hypot(e.clientX - f.x, e.clientY - f.y);
-      var speed = Math.hypot(f.vx, f.vy);
-      var elapsed = Math.max(1, performance.now() - f.t);
-      var avgSpeed = totalDist / elapsed * 1000;
-      /* a flick = quick + far enough, or very fast even if short */
-      if((totalDist > 42 && elapsed < 420 && avgSpeed > 220) || speed > 650){
-        throwDart();
-      } else if(totalDist < 14 && elapsed < 500){
-        throwDart();   /* a plain tap on the board throws too */
-      }
-    }
-    stageEl.addEventListener('pointerup', endFlick);
-    stageEl.addEventListener('pointercancel', function(){ flick = null; });
+    stageEl.addEventListener('pointercancel', function(){ pressId = null; });
+    stageEl.addEventListener('keydown', function(e){
+      if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); throwDart(); }
+    });
   })();
 
   /* --- Plinko ---
