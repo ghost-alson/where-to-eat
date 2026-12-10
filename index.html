@@ -538,6 +538,15 @@
   /* bottle + dart shared round stage */
   .bottle-stage,.dart-stage{position:relative; width:min(320px,86vw); aspect-ratio:1; flex:none;}
   .bottle-stage{cursor:grab; touch-action:none;}
+  /* touch-action:none must be on the board itself, not just the
+     stage wrapper: the board is the element a finger actually
+     lands on, and mobile Safari judges the gesture from the hit
+     element — with the board left at auto, a flick was taken over
+     as a scroll gesture and the press was cancelled mid-flight,
+     so only dead-still taps ever threw. The dart graphic sits on
+     top of the board after a throw, so it gets the same rule. */
+  .dart-stage{cursor:pointer; touch-action:none;}
+  .dart-board,.dart-el{touch-action:none;}
   .bottle-stage:active{cursor:grabbing;}
   .bottle-table,.dart-board{position:absolute; inset:0; border-radius:50%; border:2.5px solid var(--ink);}
   /* Dartboard, decluttered (v0.32.0): no restaurant names on the
@@ -1247,8 +1256,8 @@
       </div>
 
       <div class="mode-panel" id="mode-dart" hidden>
-        <div class="mode-head"><div class="mode-title">Dartboard Dinner</div><p class="mode-how">Tap the board to throw the dart.</p></div>
-        <div class="dart-stage" id="dartStage" role="button" tabindex="0" aria-label="Dartboard — tap to throw the dart" title="Tap to throw the dart" style="cursor:pointer; touch-action:none;"><div class="dart-board" id="dartBoard"></div><div class="dart-el" id="dartEl" hidden><svg width="54" height="54" viewBox="0 0 54 54" fill="none" aria-hidden="true"><line x1="10" y1="44" x2="34" y2="20" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M34 20 l14 -12 -3 11 9 3 -13 5 Z" stroke="currentColor" stroke-width="1.6" fill="rgba(127,127,127,.10)" stroke-linejoin="round"/></svg></div></div>
+        <div class="mode-head"><div class="mode-title">Dartboard Dinner</div><p class="mode-how">Tap the board, or flick at it, to throw the dart.</p></div>
+        <div class="dart-stage" id="dartStage" role="button" tabindex="0" aria-label="Dartboard — tap or flick to throw the dart" title="Tap or flick to throw the dart" style="cursor:pointer; touch-action:none;"><div class="dart-board" id="dartBoard"></div><div class="dart-el" id="dartEl" hidden><svg width="54" height="54" viewBox="0 0 54 54" fill="none" aria-hidden="true"><line x1="10" y1="44" x2="34" y2="20" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M34 20 l14 -12 -3 11 9 3 -13 5 Z" stroke="currentColor" stroke-width="1.6" fill="rgba(127,127,127,.10)" stroke-linejoin="round"/></svg></div></div>
         <div class="mode-result"><div class="result-name" id="dartResultName">—</div><div class="result-meta" id="dartResultMeta"></div></div>
       </div>
 
@@ -1572,7 +1581,7 @@
             </div>
           </div>
           <div class="version">
-            <b>Where to eat?</b> · v0.32.0<br>
+            <b>Where to eat?</b> · v0.32.1<br>
             <button class="text-btn" id="changelogBtn" type="button" style="padding-left:0;">Changelog</button>
           </div>
         </div>
@@ -1588,6 +1597,7 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>
       </button>
     </div>
+    <p><b>v0.32.1</b> — Dartboard Dinner: flicking throws again. Only tapping worked — a flick moves, and the board the finger actually touches carried no touch-action of its own, so the browser claimed the moving finger as a scroll, cancelled the press mid-flick, and the dart handler threw that cancel away. The board now blocks the takeover properly, movement during a press is held, and a cancelled press completes the throw just like a release does. The instruction under the title says it again too: tap the board, or flick at it.</p>
     <p><b>v0.32.0</b> — Dartboard Dinner, fixed and decluttered. Throwing works properly now: the old flick detection had a dead zone — a tap that drifted a little, or a gentle flick, matched neither the tap nor the flick test and the dart never threw. Now any tap or flick on the board throws, and the dart lands with its tip inside the segment it picked instead of floating offset from it. The board itself is calmer too: the eight full restaurant names crammed around the rim overlapped into an unreadable ring, so each segment now carries just its number, with light rings and segment lines — the winning name shows below the board, like every other game.</p>
     <p><b>v0.31.0</b> — No start buttons any more: every game is played right on the game itself. Tap the circular wheel, the slot machine, the bottle, the bingo cage or the race track to set them going; drag-and-let-go drops the Plinko ball, the claw and the hook; and tapping a finished game — a scratched card, a picked card, an opened box, a popped balloon, a landed marble — deals the next round. The instructions under each title now say exactly what to tap or drag.</p>
     <p><b>v0.30.0</b> — In Settings → About, Shared cache is now the first item — its label and the masked field sit at the very top of the section, above the version line and Changelog button.</p>
@@ -2695,9 +2705,13 @@
      settings sheet's own scroll area and the picker chooser's
      scrollable mode list (without this exception the chooser list
      can never be touch-scrolled, so modes below the fold are
-     unreachable) */
+     unreachable). The dart stage is deliberately NOT exempt any
+     more (v0.32.1): a flick on the board needs its touchmove
+     preventDefaulted, or the browser claims the moving finger as
+     a scroll and cancels the press before it can throw — the
+     board needs no touchmove default behaviour of its own. */
   document.addEventListener('touchmove', function(e){
-    if(!e.target.closest || !(e.target.closest('.sheet-body') || e.target.closest('#modeList') || e.target.closest('#dartStage') || e.target.closest('#plinkoBoard') || e.target.closest('#gachaKnob') || e.target.closest('#clawStage') || e.target.closest('#arcStage') || e.target.closest('#bottleStage') || e.target.closest('#scratchCanvas') || e.target.closest('#wheelWrap') || e.target.closest('#rouletteStage') || e.target.closest('#duckStage') || e.target.closest('#dieEl') || e.target.closest('#marbleStage') || e.target.closest('#dipStage') || e.target.closest('#fireworksStage') || e.target.closest('#kaleidoStage') || e.target.closest('#slingStage') || e.target.closest('#horseStage') || e.target.closest('#skeeStage') || e.target.closest('#pusherStage') || e.target.closest('#flipStage') || e.target.closest('#volcanoStage') || e.target.closest('#holeStage') || e.target.closest('#ufoStage'))) e.preventDefault();
+    if(!e.target.closest || !(e.target.closest('.sheet-body') || e.target.closest('#modeList') || e.target.closest('#plinkoBoard') || e.target.closest('#gachaKnob') || e.target.closest('#clawStage') || e.target.closest('#arcStage') || e.target.closest('#bottleStage') || e.target.closest('#scratchCanvas') || e.target.closest('#wheelWrap') || e.target.closest('#rouletteStage') || e.target.closest('#duckStage') || e.target.closest('#dieEl') || e.target.closest('#marbleStage') || e.target.closest('#dipStage') || e.target.closest('#fireworksStage') || e.target.closest('#kaleidoStage') || e.target.closest('#slingStage') || e.target.closest('#horseStage') || e.target.closest('#skeeStage') || e.target.closest('#pusherStage') || e.target.closest('#flipStage') || e.target.closest('#volcanoStage') || e.target.closest('#holeStage') || e.target.closest('#ufoStage'))) e.preventDefault();
   }, {passive:false});
   document.addEventListener('gesturestart', function(e){ e.preventDefault(); });
   document.addEventListener('gesturechange', function(e){ e.preventDefault(); });
@@ -3918,16 +3932,21 @@
   }
   var dartBtn = document.getElementById('dartBtn');
   if(dartBtn) dartBtn.addEventListener('click', throwDart);
-  /* Tap OR flick to throw — either way, releasing on the board
-     throws. The old handler gated the throw on velocity/distance
-     thresholds (a flick had to travel >42px fast enough, a tap had
-     to move <14px and lift within 500ms), which left a dead zone in
-     between: a slightly drifting tap, a gentle flick or a slow
-     press matched NEITHER branch and the dart simply never threw —
-     the board felt broken. Now every completed press on the board
-     throws exactly once, however it was made; a cancelled touch
-     (finger slid off into a scroll, call interruption) does not.
-     The dart is luck-based, so where the press lands never aims it. */
+  /* Tap OR flick to throw — either way, ending the press on the
+     board throws, exactly once. Two things used to kill the flick
+     (v0.32.1): the board itself — the element the finger actually
+     touches — carried no touch-action:none (only its wrapper did),
+     so on mobile a moving finger was claimed as a scroll gesture
+     and the press ended in pointercancel instead of pointerup;
+     and this handler then threw that cancel away, so the dart
+     never flew. A still tap never moves, never gets cancelled,
+     and was the only thing that worked. Now the board and dart
+     carry touch-action:none in CSS, movement during a press is
+     preventDefaulted so the browser never takes the gesture over,
+     and pointercancel completes the throw like pointerup does —
+     the same pattern the bottle, arc and skee-ball stages use.
+     The dart is luck-based, so where or how the press lands never
+     aims it. */
   (function(){
     var stageEl = document.getElementById('dartStage'); if(!stageEl) return;
     var pressId = null;
@@ -3937,12 +3956,17 @@
       try{ stageEl.setPointerCapture(e.pointerId); }catch(err){}
       e.preventDefault();
     });
-    stageEl.addEventListener('pointerup', function(e){
+    stageEl.addEventListener('pointermove', function(e){
       if(pressId === null || e.pointerId !== pressId) return;
+      e.preventDefault();
+    });
+    function endPress(e){
+      if(pressId === null || (e.pointerId !== undefined && e.pointerId !== pressId)) return;
       pressId = null;
       throwDart();
-    });
-    stageEl.addEventListener('pointercancel', function(){ pressId = null; });
+    }
+    stageEl.addEventListener('pointerup', endPress);
+    stageEl.addEventListener('pointercancel', endPress);
     stageEl.addEventListener('keydown', function(e){
       if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); throwDart(); }
     });
