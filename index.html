@@ -1134,7 +1134,7 @@
          below changes when the mode randomises or is switched. -->
     <div class="mall-header quiet-header">
       <button class="icon-btn header-side-btn" id="modeBtn" type="button" aria-label="Picker — tap for a random new picker, hold to choose one" title="Tap: random picker · Hold: choose picker"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.2" cy="8.2" r="1.35" fill="currentColor" stroke="none"/><circle cx="15.8" cy="8.2" r="1.35" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.35" fill="currentColor" stroke="none"/><circle cx="8.2" cy="15.8" r="1.35" fill="currentColor" stroke="none"/><circle cx="15.8" cy="15.8" r="1.35" fill="currentColor" stroke="none"/></svg></button>
-      <button class="mall-header-name quiet-name" id="mallLine" type="button" aria-label="Current mall: ION Orchard. Open settings to change mall" title="Change mall"><span id="mallLineText">ION Orchard</span></button>
+      <button class="mall-header-name quiet-name" id="mallLine" type="button" aria-label="Current mall: No mall chosen. Open settings to change mall" title="Change mall"><span id="mallLineText">No mall chosen</span></button>
       <button class="icon-btn header-side-btn" id="settingsBtn" type="button" aria-label="Open settings" title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
     </div>
     <div class="header-gap" aria-hidden="true"></div>
@@ -1487,7 +1487,7 @@
       <div class="sect">
         <h3>Mall</h3>
         <button class="mall-toggle" id="mallToggle" type="button" aria-expanded="false" aria-controls="mallPickerWrap">
-          <span class="mall-toggle-name" id="mallToggleName">ION Orchard (70)</span>
+          <span class="mall-toggle-name" id="mallToggleName">No mall selected</span>
           <span class="chev" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></svg></span>
         </button>
         <div class="mall-picker-wrap" id="mallPickerWrap" hidden>
@@ -1562,7 +1562,7 @@
         </button>
         <div class="sect-body" id="aboutBody" hidden>
           <div class="version">
-            <b>Where to eat?</b> · v0.24.0<br>
+            <b>Where to eat?</b> · v0.25.0<br>
             <button class="text-btn" id="changelogBtn" type="button" style="padding-left:0;">Changelog</button>
           </div>
         </div>
@@ -1579,6 +1579,7 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>
       </button>
     </div>
+    <p><b>v0.25.0</b> — ION Orchard is live now, like every other mall. Its old baked-in snapshot of 70 places is gone — it never did a lookup, so it could only ever go stale as shops opened and closed. Picking ION now runs the same live lookup through the shared backend as any other mall, and its list is cached for 30 days and refreshed after that, the same as everywhere else.</p>
     <p><b>v0.24.0</b> — Popups behave, pickers introduce themselves, and the app remembers your mall. The Changelog and Choose picker popups could end up open at the same time, stacked on top of each other — now only one popup can ever be open: opening Settings, the Changelog or the picker chooser first closes whichever was open. Every picker now starts with its name at the top and a one-line how-to right under it, the same way in all thirty games, and the scattered hint lines and prompt text elsewhere are gone — the result area only shows the pick itself. The app also remembers the last mall you used and reopens on it; on a very first open no mall is chosen yet and no game can be played until you pick one in Settings. In Settings, the Wheel section is now called Audio and the Long spin switch is gone (spins stay long), the Shared cache address is shown masked with its explainer text removed, and the data line under About is gone.</p>
     <p><b>v0.23.0</b> — Zero setup, and installable. The shared backend's address is now built into the app, so it works the moment it first opens — nobody has to paste a Worker URL any more, and the Shared cache field in Settings is locked display-only, showing the built-in address. The app is also a proper PWA now: it has a web app manifest and a pencil-sketch wheel icon, can be added to the home screen and opened full-screen like an app, and a service worker caches the app shell so the UI still opens offline (mall lists you've already loaded stay on the device as before).</p>
     <p><b>v0.22.0</b> — The Google lookup moves to a shared backend. A small Cloudflare Worker now does the Google Places lookup for everyone sharing the app: the API key lives on the server as a secret and is no longer stored in the app at all, and mall lists are cached on the backend, so the first person to look up a mall covers everyone else. In Settings, the old Google Places key field is replaced by a Worker URL field (Settings → Shared cache) — paste the backend's URL there once and every mall loads through it. Mall lists are now cached for 30 days, on your device and on the backend.</p>
@@ -1648,82 +1649,13 @@
 (function(){
   "use strict";
 
-  /* ---------------- data: ION Orchard snapshot ---------------- */
+  /* ---------------- data: live mall lists ---------------- */
   /* price: 1 = $, 2 = $$, 3 = $$$ */
-  var PLACES = [
-    {n:"JUMBO Seafood", c:"Chinese", p:3},
-    {n:"Imperial Treasure Super Peking Duck", c:"Chinese", p:3},
-    {n:"Taste Paradise", c:"Chinese", p:3},
-    {n:"PUTIEN", c:"Chinese", p:2},
-    {n:"Din Tai Fung", c:"Chinese", p:2},
-    {n:"Canton Paradise", c:"Chinese", p:2},
-    {n:"Paradise Dynasty", c:"Chinese", p:2},
-    {n:"Crystal Jade Hong Kong Kitchen", c:"Chinese", p:2},
-    {n:"Beauty in The Pot", c:"Chinese", p:2},
-    {n:"Kam's Roast", c:"Chinese", p:2},
-    {n:"Soup Restaurant", c:"Chinese", p:2},
-    {n:"Le Shrimp Ramen", c:"Chinese", p:1},
-    {n:"Tsui Wah", c:"Chinese", p:1},
-    {n:"A-One Claypot House", c:"Chinese", p:1},
-    {n:"LiXin Teochew Fishball Noodles", c:"Chinese", p:1},
-    {n:"sen-ryo", c:"Japanese", p:3},
-    {n:"Sushi Jiro", c:"Japanese", p:3},
-    {n:"Itacho Sushi", c:"Japanese", p:2},
-    {n:"Gatten Sushi", c:"Japanese", p:2},
-    {n:"Ippudo", c:"Japanese", p:2},
-    {n:"Tonkatsu by Ma Maison", c:"Japanese", p:2},
-    {n:"Niku Kappo", c:"Japanese", p:2},
-    {n:"Aburi-EN", c:"Japanese", p:2},
-    {n:"Gyu-Kaku", c:"Japanese", p:2},
-    {n:"Monster Curry", c:"Japanese", p:1},
-    {n:"Tenya", c:"Japanese", p:1},
-    {n:"Marutama Ramen", c:"Japanese", p:1},
-    {n:"Kanshoku Ramen Bar", c:"Japanese", p:1},
-    {n:"Genki Sushi", c:"Japanese", p:1},
-    {n:"Tamoya Udon", c:"Japanese", p:1},
-    {n:"POCHA!", c:"Korean", p:2},
-    {n:"Seoul Garden HotPot", c:"Korean", p:2},
-    {n:"Violet Oon", c:"Southeast Asian", p:3},
-    {n:"Sanook Kitchen", c:"Southeast Asian", p:1},
-    {n:"Burger & Lobster", c:"Western", p:3},
-    {n:"1-ATICO", c:"Western", p:3},
-    {n:"The Marmalade Pantry", c:"Western", p:2},
-    {n:"Poulet + Brasserie", c:"Western", p:2},
-    {n:"Merci Marcel", c:"Western", p:2},
-    {n:"Surrey Hills Grocer", c:"Western", p:2},
-    {n:"The Providore", c:"Western", p:2},
-    {n:"PS.Cafe", c:"Western", p:2},
-    {n:"Wild Honey", c:"Western", p:2},
-    {n:"Guzman y Gomez", c:"Western", p:1},
-    {n:"Five Guys", c:"Fast Food", p:2},
-    {n:"Shake Shack", c:"Fast Food", p:2},
-    {n:"Eggslut", c:"Fast Food", p:2},
-    {n:"MOS Burger", c:"Fast Food", p:1},
-    {n:"Prada Caffè", c:"Café & Dessert", p:3},
-    {n:"Tiffany Blue Box Café", c:"Café & Dessert", p:3},
-    {n:"Bacha Coffee", c:"Café & Dessert", p:2},
-    {n:"Common Man Coffee Roasters", c:"Café & Dessert", p:2},
-    {n:"Lady M", c:"Café & Dessert", p:2},
-    {n:"TWG Tea", c:"Café & Dessert", p:2},
-    {n:"Café Nesuto", c:"Café & Dessert", p:2},
-    {n:"PAUL", c:"Café & Dessert", p:2},
-    {n:"Venchi", c:"Café & Dessert", p:2},
-    {n:"Läderach", c:"Café & Dessert", p:2},
-    {n:"Godiva", c:"Café & Dessert", p:2},
-    {n:"The Coffee Bean & Tea Leaf", c:"Café & Dessert", p:1},
-    {n:"Ya Kun Kaya Toast", c:"Café & Dessert", p:1},
-    {n:"Awfully Chocolate", c:"Café & Dessert", p:1},
-    {n:"Hoshino Coffee", c:"Café & Dessert", p:1},
-    {n:"Paris Baguette", c:"Café & Dessert", p:1},
-    {n:"Toast Box", c:"Café & Dessert", p:1},
-    {n:"Starbucks Reserve", c:"Café & Dessert", p:1},
-    {n:"% Arabica", c:"Café & Dessert", p:1},
-    {n:"Nunsongyee", c:"Café & Dessert", p:1},
-    {n:"Food Opera", c:"Food Court", p:1},
-    {n:"Hawkers' Street", c:"Food Court", p:1}
-  ];
+  /* No restaurant list is baked into the app — every mall, ION
+     Orchard included, loads live through the shared backend and
+     is cached for 30 days, so no list can quietly go stale. */
   var PRICE_LABEL = {1:"$", 2:"$$", 3:"$$$"};
-  var activePlaces = PLACES;   /* snapshot for ION, live list for other malls */
+  var activePlaces = [];   /* live list for the current mall; empty until one loads */
   var CUISINES = [];
   function refreshCuisines(){
     CUISINES = [];
@@ -2875,8 +2807,8 @@
   document.getElementById('priceAll').addEventListener('click', function(){ [1,2,3].forEach(function(p){state.prices[p]=true;}); buildChips(); updateCount(); });
   document.getElementById('priceNone').addEventListener('click', function(){ [1,2,3].forEach(function(p){state.prices[p]=false;}); buildChips(); updateCount(); });
 
-  /* ---------------- malls: ION snapshot + live Google Places ----------------
-     Other malls are enabled whenever a key is saved. Picking one looks the
+  /* ---------------- malls: live Google Places via the shared backend ----------------
+     Picking a mall looks the
      mall up with Text Search, then pulls food places around it with Nearby
      Search. A place counts as inside the mall if Google tags it as
      contained in that mall (containingPlaces) OR it sits within the
@@ -2918,7 +2850,7 @@
     "hougang-mall": {name:"Hougang Mall", query:"Hougang Mall Singapore", radius:400, footprint:180},
     "icon-village": {name:"Icon Village", query:"Icon Village Singapore", radius:400, footprint:180},
     "imm-building": {name:"IMM Building", query:"IMM Building Singapore", radius:400, footprint:180},
-    "ion": {name:"ION Orchard"},
+    "ion": {name:"ION Orchard", query:"ION Orchard Singapore", radius:400, footprint:180},
     "jem": {name:"Jem", query:"Jem Singapore", radius:400, footprint:180},
     "jewel": {name:"Jewel Changi Airport", query:"Jewel Changi Airport Singapore", radius:460, footprint:210},
     "junction-10": {name:"Junction 10", query:"Junction 10 Singapore", radius:400, footprint:180},
@@ -3135,7 +3067,6 @@
     setPickerOpen(false);
     if(id === state.currentMall) return;
     if(mallSearch) mallSearch.value = '';
-    if(id === 'ion'){ loadToken++; setPickerDisabled(false); setActiveMall('ion', PLACES); return; }
     loadLiveMall(id);
   }
   if(mallSearch){
@@ -3158,8 +3089,8 @@
     u = u.trim().replace(/\/+$/, '');
     return u || DEFAULT_WORKER_URL;
   }
-  /* Lookup flow: ION Orchard never reaches here (baked-in snapshot).
-     A fresh local cache entry wins next. On a cache miss the shared
+  /* Lookup flow: every mall reaches here, ION Orchard included.
+     A fresh local cache entry wins first. On a cache miss the shared
      backend is asked for the mall's list — it checks its own shared
      cache first and only calls Google (with the server-side key) when
      that misses too. With no Worker URL saved there is nothing to ask:
@@ -3256,13 +3187,14 @@
     activePlaces = [];
     state.winner = null;
     refreshCuisines();
+    buildChips();
+    updateCount();
     setMallLine('', 'No mall chosen');
   }
   function restoreLastMall(){
     var saved = null;
     try{ saved = window.localStorage.getItem(LAST_MALL_KEY); }catch(e){}
     if(saved && MALLS[saved]){
-      if(saved === 'ion'){ setActiveMall('ion', PLACES); return; }
       var cached = getFreshCachedMall(saved);
       if(cached){ setActiveMall(saved, cached.places); return; }
       loadLiveMall(saved);
