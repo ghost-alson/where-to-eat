@@ -1,0 +1,26 @@
+{
+  "background_color": "#f8f6ef",
+  "description": "Spin the wheel and let it pick a restaurant inside a Singapore mall.",
+  "display": "standalone",
+  "icons": [
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ],
+  "lang": "en",
+  "name": "Where to eat?",
+  "orientation": "portrait",
+  "scope": "./",
+  "short_name": "Where to eat?",
+  "start_url": "./index.html",
+  "theme_color": "#f8f6ef"
+}

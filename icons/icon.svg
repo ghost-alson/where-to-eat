@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <title>Where to eat? — sketched wheel</title>
+  <!-- paper background (safe for maskable) -->
+  <rect width="512" height="512" fill="#f8f6ef"/>
+  <!-- faint paper grain ticks -->
+  <g stroke="#d8d2c2" stroke-width="2" stroke-linecap="round">
+    <path d="M52 92 l18 6"/><path d="M448 430 l-20 -4"/><path d="M70 420 l14 -10"/>
+    <path d="M440 96 l-16 8"/><path d="M120 60 l6 16"/><path d="M400 452 l-8 -16"/>
+  </g>
+  <!-- pointer above the wheel -->
+  <path d="M256 52 L282 118 L256 104 L230 118 Z" fill="#33332f"/>
+  <path d="M256 104 L256 128" stroke="#33332f" stroke-width="7" stroke-linecap="round"/>
+  <!-- wheel: two slightly-off circles for a hand-drawn wobble -->
+  <circle cx="256" cy="272" r="152" fill="#fdfcf8" stroke="#33332f" stroke-width="11"/>
+  <circle cx="254" cy="270" r="146" fill="none" stroke="#33332f" stroke-width="2.5" opacity="0.55"/>
+  <!-- spokes -->
+  <g stroke="#33332f" stroke-width="7" stroke-linecap="round">
+    <path d="M256 272 L256 128"/>
+    <path d="M256 272 L360 168"/>
+    <path d="M256 272 L404 272"/>
+    <path d="M256 272 L360 376"/>
+    <path d="M256 272 L256 416"/>
+    <path d="M256 272 L152 376"/>
+    <path d="M256 272 L108 272"/>
+    <path d="M256 272 L152 168"/>
+  </g>
+  <!-- hub -->
+  <circle cx="256" cy="272" r="26" fill="#fdfcf8" stroke="#33332f" stroke-width="8"/>
+  <circle cx="256" cy="272" r="7" fill="#33332f"/>
+  <!-- sketch ticks on the rim -->
+  <g stroke="#33332f" stroke-width="4" stroke-linecap="round">
+    <path d="M256 112 l-4 -14"/><path d="M392 168 l12 -10"/><path d="M416 300 l15 2"/>
+    <path d="M336 402 l8 13"/><path d="M172 404 l-8 12"/><path d="M104 288 l-14 4"/>
+    <path d="M128 158 l-11 -9"/>
+  </g>
+</svg>
