@@ -547,6 +547,16 @@
      top of the board after a throw, so it gets the same rule. */
   .dart-stage{cursor:pointer; touch-action:none;}
   .dart-board,.dart-el{touch-action:none;}
+  /* The whole dart panel is the throw surface, and EVERY element
+     inside it carries the no-scroll rule itself (v0.33.0): an
+     upward flick starts BELOW the board — on the result line or
+     the empty space under it — and mobile WebKit judges the
+     gesture from the element the finger actually lands on, not
+     from an ancestor. With the rule only on the panel/stage/board,
+     a flick starting on the result line (which had no rule of its
+     own) could still be claimed as a scroll, so the press was
+     cancelled and degenerated into a tap on release. */
+  #mode-dart, #mode-dart *{touch-action:none;}
   .bottle-stage:active{cursor:grabbing;}
   .bottle-table,.dart-board{position:absolute; inset:0; border-radius:50%; border:2.5px solid var(--ink);}
   /* Dartboard, decluttered (v0.32.0): no restaurant names on the
@@ -564,6 +574,17 @@
     repeating-conic-gradient(from -22.5deg, rgba(127,127,127,.16) 0deg 1deg, transparent 1deg 45deg);}
   .dart-num{position:absolute; width:30px; height:30px; margin:-15px 0 0 -15px; display:grid; place-items:center; text-align:center; font-family:"Patrick Hand",cursive; font-size:15px; line-height:1; color:var(--ink-2); pointer-events:none;}
   .dart-num.is-winner{color:var(--ink); font-weight:700; font-size:18px;}
+  /* A tap is not a throw (v0.34.0): the board gives a small nudge
+     shake so the player gets feedback that nothing was thrown and
+     a flick is needed, without the dart ever leaving the hand. */
+  .dart-stage.tap-nudge{animation:dartNudge .32s ease;}
+  @keyframes dartNudge{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}55%{transform:translateX(5px)}80%{transform:translateX(-2px)}}
+  @media (prefers-reduced-motion: reduce){ .dart-stage.tap-nudge{animation:none;} }
+  /* Fresh set loading after a throw: the board fades briefly as
+     its eight segments are re-dealt with new restaurants. */
+  .dart-board.is-fresh{animation:dartFresh .45s ease;}
+  @keyframes dartFresh{0%{opacity:.35}100%{opacity:1}}
+  @media (prefers-reduced-motion: reduce){ .dart-board.is-fresh{animation:none;} }
   .round-label{position:absolute; width:104px; margin-left:-52px; margin-top:-14px; text-align:center; font-family:"Caveat",cursive; font-weight:600; font-size:15.5px; line-height:1.02; color:var(--ink-2);}
   .round-label.is-winner{color:var(--ink); font-weight:700; font-size:17px;}
   .bottle-el{position:absolute; left:50%; top:50%; width:56px; height:120px; margin:-60px 0 0 -28px; color:var(--ink); transform-origin:50% 50%; pointer-events:none;}
@@ -1256,8 +1277,8 @@
       </div>
 
       <div class="mode-panel" id="mode-dart" hidden>
-        <div class="mode-head"><div class="mode-title">Dartboard Dinner</div><p class="mode-how">Tap the board, or flick at it, to throw the dart.</p></div>
-        <div class="dart-stage" id="dartStage" role="button" tabindex="0" aria-label="Dartboard — tap or flick to throw the dart" title="Tap or flick to throw the dart" style="cursor:pointer; touch-action:none;"><div class="dart-board" id="dartBoard"></div><div class="dart-el" id="dartEl" hidden><svg width="54" height="54" viewBox="0 0 54 54" fill="none" aria-hidden="true"><line x1="10" y1="44" x2="34" y2="20" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M34 20 l14 -12 -3 11 9 3 -13 5 Z" stroke="currentColor" stroke-width="1.6" fill="rgba(127,127,127,.10)" stroke-linejoin="round"/></svg></div></div>
+        <div class="mode-head"><div class="mode-title">Dartboard Dinner</div><p class="mode-how">Flick up to throw the dart — a tap won't throw.</p></div>
+        <div class="dart-stage" id="dartStage" role="button" tabindex="0" aria-label="Dartboard — flick up to throw the dart" title="Flick up to throw the dart" style="cursor:pointer; touch-action:none;"><div class="dart-board" id="dartBoard"></div><div class="dart-el" id="dartEl" hidden><svg width="54" height="54" viewBox="0 0 54 54" fill="none" aria-hidden="true"><line x1="10" y1="44" x2="34" y2="20" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M34 20 l14 -12 -3 11 9 3 -13 5 Z" stroke="currentColor" stroke-width="1.6" fill="rgba(127,127,127,.10)" stroke-linejoin="round"/></svg></div></div>
         <div class="mode-result"><div class="result-name" id="dartResultName">—</div><div class="result-meta" id="dartResultMeta"></div></div>
       </div>
 
@@ -1581,7 +1602,7 @@
             </div>
           </div>
           <div class="version">
-            <b>Where to eat?</b> · v0.32.1<br>
+            <b>Where to eat?</b> · v0.34.0<br>
             <button class="text-btn" id="changelogBtn" type="button" style="padding-left:0;">Changelog</button>
           </div>
         </div>
@@ -1597,6 +1618,9 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>
       </button>
     </div>
+    <p><b>v0.34.0</b> — Dartboard Dinner: flick only, and a fresh set every throw. Tapping no longer throws — a tap, a slow press or a gentle drift just nudges the board to say a flick is needed; only a real upward flick (fast, whether it fires mid-gesture or on release) sends the dart. And after every throw the board deals a brand-new set of eight restaurants for the next throw: the winner stays named below while the dart and highlight clear and the segments are re-sampled, so no two throws ever play the same set back to back. The instruction now reads “Flick up to throw the dart — a tap won't throw.”</p>
+    <p><b>v0.33.0</b> — Dartboard Dinner: a flick is a flick now. The last fix widened the tap area to the whole game screen, but outside the board a flick still only registered as a press — the throw waited for your finger to lift, exactly like a tap, because the gesture was tracked only through pointer events judged from the board, while the result line a flick actually starts on carried no no-scroll rule of its own and the press could be stolen as a scroll before it ever moved. Now every part of the game area — board, result line and empty space alike — is scroll-proof, the flick is tracked from your finger itself with its speed measured, and a fast upward flick sends the dart visibly flying from your finger into the board while your finger is still moving. A tap still throws too.</p>
+    <p><b>v0.32.2</b> — Dartboard Dinner: flicking up throws now, for real this time. The throw handler only listened on the board itself, but a natural upward flick starts with your finger below the board — on the result line or the empty space under it — and sweeps up, so that press never touched the board and nothing ever threw; only a tap placed squarely on the board worked. The whole game area is the throw surface now, and the dart leaves mid-flick the moment your finger has swept upward, instead of waiting for the press to end.</p>
     <p><b>v0.32.1</b> — Dartboard Dinner: flicking throws again. Only tapping worked — a flick moves, and the board the finger actually touches carried no touch-action of its own, so the browser claimed the moving finger as a scroll, cancelled the press mid-flick, and the dart handler threw that cancel away. The board now blocks the takeover properly, movement during a press is held, and a cancelled press completes the throw just like a release does. The instruction under the title says it again too: tap the board, or flick at it.</p>
     <p><b>v0.32.0</b> — Dartboard Dinner, fixed and decluttered. Throwing works properly now: the old flick detection had a dead zone — a tap that drifted a little, or a gentle flick, matched neither the tap nor the flick test and the dart never threw. Now any tap or flick on the board throws, and the dart lands with its tip inside the segment it picked instead of floating offset from it. The board itself is calmer too: the eight full restaurant names crammed around the rim overlapped into an unreadable ring, so each segment now carries just its number, with light rings and segment lines — the winning name shows below the board, like every other game.</p>
     <p><b>v0.31.0</b> — No start buttons any more: every game is played right on the game itself. Tap the circular wheel, the slot machine, the bottle, the bingo cage or the race track to set them going; drag-and-let-go drops the Plinko ball, the claw and the hook; and tapping a finished game — a scratched card, a picked card, an opened box, a popped balloon, a landed marble — deals the next round. The instructions under each title now say exactly what to tap or drag.</p>
@@ -3881,14 +3905,27 @@
 
   /* --- Dartboard Dinner --- */
   var dartState = {items:[], winner:null, wi:0};
-  function buildDart(){
+  var dartRefreshTimer = null;
+  var dartSettling = false;
+  /* Build the board's eight segments. With {preserveResult:true}
+     the result line below is left alone — that is how a fresh set
+     is dealt after a throw (v0.34.0) without erasing the winner
+     the player just landed. A plain build (mode switch, filter
+     change) cancels any pending fresh-set deal and clears the
+     result as before. */
+  function buildDart(opts){
+    var preserve = !!(opts && opts.preserveResult);
+    if(!preserve){
+      if(dartRefreshTimer){ clearTimeout(dartRefreshTimer); dartRefreshTimer = null; }
+      dartSettling = false;
+    }
     var smp = sampleWithWinner(8); dartState.items = smp.items; dartState.winner = smp.winner; dartState.wi = smp.wi;
     var board = document.getElementById('dartBoard'); if(!board) return;
     board.querySelectorAll('.dart-num').forEach(function(el){ el.remove(); });
     var dartEl = document.getElementById('dartEl'); if(dartEl) dartEl.hidden = true;
     var rn = document.getElementById('dartResultName'), rm = document.getElementById('dartResultMeta');
     if(!smp.items.length){ noMatches(rn, rm); return; }
-    if(rn) rn.textContent = '—'; if(rm) rm.textContent = '';
+    if(!preserve){ if(rn) rn.textContent = '—'; if(rm) rm.textContent = ''; }
     /* Numbers only on the board — one per segment, set in percent
        so they sit at the rim whatever size the stage renders at
        (the board is often built while its panel is still hidden,
@@ -3902,9 +3939,35 @@
       lab.textContent = i + 1;
       board.appendChild(lab);
     });
+    if(preserve){
+      board.classList.remove('is-fresh'); void board.offsetWidth; board.classList.add('is-fresh');
+    }
   }
-  function throwDart(){
-    if(pickerBusy) return;
+  /* After EVERY throw, deal a brand-new set of restaurants for
+     the next throw (v0.34.0). The winner stays on show for a
+     beat — dart stuck in the board, winning number lit — then
+     the board is re-dealt: dart cleared, highlight cleared, eight
+     newly sampled restaurants behind the numbers, while the
+     result line keeps naming the winner just landed. Throws are
+     blocked while settling, so the next flick can never reuse
+     the set that was just thrown at. */
+  function scheduleFreshDartSet(){
+    if(dartRefreshTimer) clearTimeout(dartRefreshTimer);
+    dartSettling = true;
+    dartRefreshTimer = setTimeout(function(){
+      dartRefreshTimer = null;
+      buildDart({preserveResult:true});
+      dartSettling = false;
+    }, 1100);
+  }
+  function nudgeDartBoard(){
+    var stageEl = document.getElementById('dartStage'); if(!stageEl) return;
+    stageEl.classList.remove('tap-nudge'); void stageEl.offsetWidth; stageEl.classList.add('tap-nudge');
+    setTimeout(function(){ stageEl.classList.remove('tap-nudge'); }, 360);
+  }
+  var dartFlying = false;
+  function throwDart(fromPoint){
+    if(pickerBusy || dartFlying || dartSettling) return;
     if(!dartState.items.length){ buildDart(); if(!dartState.items.length) return; }
     audio();
     sfxDartThrow();
@@ -3915,60 +3978,201 @@
        body, so it never sits on a spoke line or on the number at
        the rim, and the segment it sticks in is always the segment
        whose restaurant is named below. Pure luck — the throw is
-       never aimed by where or how the user taps. */
+       never aimed by where or how fast the user flicks. */
     var jitter = (Math.random() * 32 - 16);
     var ang = wi * (360 / dartState.items.length) + jitter; var rad = ang * Math.PI / 180;
     var rf = 20 + Math.random() * 17;   /* % of the stage from centre */
+    var lx = 50 + rf * Math.sin(rad), ly = 50 - rf * Math.cos(rad);
     var dartEl = document.getElementById('dartEl');
-    dartEl.style.left = (50 + rf * Math.sin(rad)) + '%';
-    dartEl.style.top = (50 - rf * Math.cos(rad)) + '%';
-    dartEl.hidden = true; void dartEl.offsetWidth; dartEl.hidden = false;
-    document.querySelectorAll('#dartBoard .dart-num').forEach(function(lab){ lab.classList.toggle('is-winner', parseInt(lab.dataset.idx, 10) === wi); });
-    document.getElementById('dartResultName').textContent = winner.n;
-    document.getElementById('dartResultMeta').textContent = metaOf(winner);
-    state.winner = winner; celebratePick();
-    setTimeout(function(){ buildDartKeep(); }, 10);
-    function buildDartKeep(){ /* labels stay until the next refresh or mall/filter change */ }
-  }
-  var dartBtn = document.getElementById('dartBtn');
-  if(dartBtn) dartBtn.addEventListener('click', throwDart);
-  /* Tap OR flick to throw — either way, ending the press on the
-     board throws, exactly once. Two things used to kill the flick
-     (v0.32.1): the board itself — the element the finger actually
-     touches — carried no touch-action:none (only its wrapper did),
-     so on mobile a moving finger was claimed as a scroll gesture
-     and the press ended in pointercancel instead of pointerup;
-     and this handler then threw that cancel away, so the dart
-     never flew. A still tap never moves, never gets cancelled,
-     and was the only thing that worked. Now the board and dart
-     carry touch-action:none in CSS, movement during a press is
-     preventDefaulted so the browser never takes the gesture over,
-     and pointercancel completes the throw like pointerup does —
-     the same pattern the bottle, arc and skee-ball stages use.
-     The dart is luck-based, so where or how the press lands never
-     aims it. */
-  (function(){
-    var stageEl = document.getElementById('dartStage'); if(!stageEl) return;
-    var pressId = null;
-    stageEl.addEventListener('pointerdown', function(e){
-      if(pickerBusy) return;
-      pressId = e.pointerId;
-      try{ stageEl.setPointerCapture(e.pointerId); }catch(err){}
-      e.preventDefault();
-    });
-    stageEl.addEventListener('pointermove', function(e){
-      if(pressId === null || e.pointerId !== pressId) return;
-      e.preventDefault();
-    });
-    function endPress(e){
-      if(pressId === null || (e.pointerId !== undefined && e.pointerId !== pressId)) return;
-      pressId = null;
-      throwDart();
+    var stageEl = document.getElementById('dartStage');
+    function land(){
+      document.querySelectorAll('#dartBoard .dart-num').forEach(function(lab){ lab.classList.toggle('is-winner', parseInt(lab.dataset.idx, 10) === wi); });
+      document.getElementById('dartResultName').textContent = winner.n;
+      document.getElementById('dartResultMeta').textContent = metaOf(winner);
+      state.winner = winner; celebratePick();
+      scheduleFreshDartSet();
     }
-    stageEl.addEventListener('pointerup', endPress);
-    stageEl.addEventListener('pointercancel', endPress);
-    stageEl.addEventListener('keydown', function(e){
-      if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); throwDart(); }
+    /* A flick throw is VISIBLY a flick: the dart starts at the
+       finger's own position — usually below the board, where the
+       flick began — and flies up into the board while the finger
+       is still moving, landing (and naming the winner) when it
+       sticks. The keyboard path (Enter/Space on the board, for
+       accessibility — there is no flick on a keyboard) keeps the
+       plain behaviour: the dart simply appears stuck in the
+       board. */
+    if(fromPoint && typeof fromPoint.x === 'number' && typeof fromPoint.y === 'number' && stageEl && dartEl && !reducedMotion()){
+      var r = stageEl.getBoundingClientRect();
+      if(r.width > 0 && r.height > 0){
+        dartFlying = true;
+        dartEl.style.transition = 'none';
+        dartEl.style.animation = 'none';
+        dartEl.style.left = ((fromPoint.x - r.left) / r.width * 100) + '%';
+        dartEl.style.top = ((fromPoint.y - r.top) / r.height * 100) + '%';
+        dartEl.hidden = false;
+        void dartEl.offsetWidth;
+        dartEl.style.transition = 'left .18s ease-in, top .18s ease-in';
+        dartEl.style.left = lx + '%';
+        dartEl.style.top = ly + '%';
+        setTimeout(function(){
+          dartEl.style.transition = '';
+          dartFlying = false;
+          land();
+        }, 195);
+        return;
+      }
+    }
+    dartEl.style.transition = '';
+    dartEl.style.animation = '';
+    dartEl.style.left = lx + '%';
+    dartEl.style.top = ly + '%';
+    dartEl.hidden = true; void dartEl.offsetWidth; dartEl.hidden = false;
+    land();
+  }
+  /* No click/tap throw any more (v0.34.0): there is no dart
+     button, and a click handler would be a tap by another name.
+     Throwing is flick-only below; the keyboard handler at the
+     end of the gesture block is the sole non-flick path, kept
+     for accessibility. */
+  /* Flick ONLY to throw — exactly once per press (v0.34.0,
+     gesture tracking rebuilt in v0.33.0).
+     Why the flick still felt like "just tapping, but outside the
+     board" after v0.32.2: that version widened the surface to the
+     whole panel, but the gesture was still tracked ONLY through
+     Pointer Events delivered to the panel, with pointer capture
+     set on the panel rather than the element the finger actually
+     touched, and touch-action:none declared only on the panel,
+     stage and board — NOT on the result line and empty space a
+     real flick starts on. On the phone that press could still be
+     claimed as a scroll and cancelled before any pointermove
+     samples arrived, so the only code path that ever fired was
+     the release/cancel fallback — a tap, wherever it happened.
+     This version rebuilds the gesture from the finger up:
+       - EVERY element in the panel carries touch-action:none
+         (see the CSS), so no part of the game area can be
+         claimed as a scroll, wherever the flick starts;
+       - touches are tracked through Touch Events (the channel
+         iOS delivers first and most reliably), with move/end
+         listeners on the WINDOW and preventDefault throughout,
+         so a press is followed wherever it travels and can
+         never be stolen mid-flick; mouse/pen presses use the
+         Pointer Events channel the same way, and touch pointers
+         are left to the touch channel so one press is never
+         counted twice;
+       - a flick is recognised by SPEED, not just distance: the
+         finger's recent upward velocity is measured from its
+         own samples, and a fast upward swipe fires the throw
+         MID-GESTURE, while the finger is still moving — the
+         dart visibly flies from the finger's position into the
+         board. A press released with a fast upward flick that
+         never crossed the mid-gesture threshold still counts
+         as a flick on release;
+       - a plain tap NEVER throws (v0.34.0): a press released
+         without flick speed and travel — a tap, a slow press,
+         a gentle drift — is not a throw at all. The board just
+         gives a small nudge shake so the player knows the tap
+         was seen and a flick is needed. There is no tap/click
+         fallback anywhere in this gesture code.
+     The dart is luck-based, so where or how fast the press
+     moves never aims it — flick speed only decides WHEN it
+     leaves the hand, never where it lands. */
+  (function(){
+    var panelEl = document.getElementById('mode-dart'); if(!panelEl) return;
+    var stageEl = document.getElementById('dartStage');
+    var press = null;   /* {kind:'touch'|'pointer', id, sx, sy, samples:[{x,y,t}], thrown} */
+
+    function recentUpVelocity(p, x, y, t){
+      /* Upward velocity (px per ms, positive = moving up) over
+         the last ~130ms of samples, ending at (x, y). */
+      var ref = null;
+      for(var i = 0; i < p.samples.length; i++){
+        if(t - p.samples[i].t <= 130){ ref = p.samples[i]; break; }
+      }
+      if(!ref) ref = p.samples[p.samples.length - 1];
+      if(!ref) return 0;
+      var dt = Math.max(1, t - ref.t);
+      return (ref.y - y) / dt;
+    }
+    function startPress(kind, id, x, y){
+      if(pickerBusy || dartFlying || dartSettling || press) return false;
+      press = {kind:kind, id:id, sx:x, sy:y, samples:[{x:x, y:y, t:performance.now()}], thrown:false};
+      return true;
+    }
+    function movePress(x, y){
+      if(!press || press.thrown) return;
+      var t = performance.now();
+      press.samples.push({x:x, y:y, t:t});
+      if(press.samples.length > 14) press.samples.shift();
+      var dyUp = press.sy - y;
+      var vUp = recentUpVelocity(press, x, y, t);
+      /* A real flick: fast upward motion, fired mid-gesture.
+         The second line catches a longer, building swipe whose
+         instantaneous speed is lower but whose travel is
+         unmistakably a throw, not a hold. */
+      if((dyUp >= 20 && vUp >= 0.30) || (dyUp >= 64 && vUp >= 0.12)){
+        press.thrown = true;
+        throwDart({x:x, y:y});
+      }
+    }
+    function endPress(x, y){
+      if(!press) return;
+      var p = press; press = null;
+      if(p.thrown) return;
+      var t = performance.now();
+      p.samples.push({x:x, y:y, t:t});
+      var dyUp = p.sy - y;
+      var vUp = recentUpVelocity(p, x, y, t);
+      /* Released mid-flick (the finger left before a move sample
+         crossed the threshold): still a flick, dart flies from
+         the release point. Anything else — a tap, a slow press,
+         a drift — is NOT a throw (v0.34.0): no dart is thrown,
+         the board just nudges to say a flick is needed. */
+      if(dyUp >= 12 && vUp >= 0.35) throwDart({x:x, y:y});
+      else nudgeDartBoard();
+    }
+
+    /* --- touch channel: fingers on the phone --- */
+    panelEl.addEventListener('touchstart', function(e){
+      var tc = e.changedTouches && e.changedTouches[0];
+      if(!tc) return;
+      if(press || startPress('touch', tc.identifier, tc.clientX, tc.clientY)) e.preventDefault();
+    }, {passive:false});
+    window.addEventListener('touchmove', function(e){
+      if(!press || press.kind !== 'touch') return;
+      for(var i = 0; i < e.changedTouches.length; i++){
+        var tc = e.changedTouches[i];
+        if(tc.identifier === press.id){ e.preventDefault(); movePress(tc.clientX, tc.clientY); break; }
+      }
+    }, {passive:false});
+    function endTouch(e){
+      if(!press || press.kind !== 'touch') return;
+      for(var i = 0; i < e.changedTouches.length; i++){
+        var tc = e.changedTouches[i];
+        if(tc.identifier === press.id){ e.preventDefault(); endPress(tc.clientX, tc.clientY); break; }
+      }
+    }
+    window.addEventListener('touchend', endTouch, {passive:false});
+    window.addEventListener('touchcancel', endTouch, {passive:false});
+
+    /* --- pointer channel: mouse and pen (touch pointers are
+       owned by the touch channel above) --- */
+    panelEl.addEventListener('pointerdown', function(e){
+      if(e.pointerType === 'touch') return;
+      if(startPress('pointer', e.pointerId, e.clientX, e.clientY)) e.preventDefault();
+    });
+    window.addEventListener('pointermove', function(e){
+      if(!press || press.kind !== 'pointer' || e.pointerId !== press.id) return;
+      e.preventDefault();
+      movePress(e.clientX, e.clientY);
+    });
+    function endPointer(e){
+      if(!press || press.kind !== 'pointer' || e.pointerId !== press.id) return;
+      endPress(e.clientX, e.clientY);
+    }
+    window.addEventListener('pointerup', endPointer);
+    window.addEventListener('pointercancel', endPointer);
+
+    if(stageEl) stageEl.addEventListener('keydown', function(e){
+      if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); throwDart(null); }
     });
   })();
 
